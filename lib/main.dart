@@ -126,11 +126,17 @@ class _AppShellState extends State<AppShell> {
       );
     }
 
-    return Stack(
-      children: [
-        Positioned.fill(child: GlassBackdrop(dark: widget.dark)),
-        SafeArea(child: body),
-      ],
+    // 必须提供 Material/Scaffold 祖先：
+    // 1) 没有 Material 时，Text 会继承 WidgetsApp 的兜底错误样式（红色等宽字体 + 黄色双下划线）；
+    // 2) Scaffold 还负责 SnackBar 显示与键盘弹出时的布局避让。
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Stack(
+        children: [
+          Positioned.fill(child: GlassBackdrop(dark: widget.dark)),
+          SafeArea(child: body),
+        ],
+      ),
     );
   }
 }
