@@ -6,7 +6,18 @@ import '../../state/app_state.dart';
 import '../theme.dart';
 import '../widgets.dart';
 
-const _expenseCategories = ['工资', '房租', '水电', '耗材', '折旧', '设备维修', '管理费用', '办公费用', '所得税', '其他'];
+const _expenseCategories = [
+  '工资',
+  '房租',
+  '水电',
+  '耗材',
+  '折旧',
+  '设备维修',
+  '管理费用',
+  '办公费用',
+  '所得税',
+  '其他',
+];
 
 class FinanceScreen extends StatefulWidget {
   final AppState state;
@@ -63,7 +74,9 @@ class _FinanceScreenState extends State<FinanceScreen> {
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            color: selected ? Theme.of(context).colorScheme.primary.withOpacity(0.18) : Colors.transparent,
+            color: selected
+                ? Theme.of(context).colorScheme.primary.withOpacity(0.18)
+                : Colors.transparent,
           ),
           alignment: Alignment.center,
           child: Text(
@@ -71,7 +84,9 @@ class _FinanceScreenState extends State<FinanceScreen> {
             style: TextStyle(
               fontSize: 13,
               fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-              color: selected ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+              color: selected
+                  ? Theme.of(context).colorScheme.primary
+                  : Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
             ),
           ),
         ),
@@ -111,7 +126,14 @@ class _TopTotalCard extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(amount, style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: color)),
+                  child: Text(
+                    amount,
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: color,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -152,9 +174,13 @@ class _IncomeTab extends StatelessWidget {
                   itemCount: s.incomes.length,
                   itemBuilder: (context, i) {
                     final r = s.incomes[i];
-                    final cname = custMap[r.customerId]?.name ?? '订单${r.orderId}';
+                    final cname =
+                        custMap[r.customerId]?.name ?? '订单${r.orderId}';
                     return GlassCard(
-                      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
                       padding: const EdgeInsets.all(12),
                       child: Row(
                         children: [
@@ -162,12 +188,23 @@ class _IncomeTab extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('${fmtDate(r.date)}　$cname', style: const TextStyle(fontSize: 13)),
-                                Text('含税${fmtMoney(r.taxedAmount)}　未税${fmtMoney(r.untaxedAmount)}', style: const TextStyle(fontSize: 12)),
+                                Text(
+                                  '${fmtDate(r.date)}　$cname',
+                                  style: const TextStyle(fontSize: 13),
+                                ),
+                                Text(
+                                  '含税${fmtMoney(r.taxedAmount)}　未税${fmtMoney(r.untaxedAmount)}',
+                                  style: const TextStyle(fontSize: 12),
+                                ),
                               ],
                             ),
                           ),
-                          GlassIconButton(icon: Icons.delete_outline, size: 32, color: lossRed, onTap: () => s.deleteIncome(r)),
+                          GlassIconButton(
+                            icon: Icons.delete_outline,
+                            size: 32,
+                            color: lossRed,
+                            onTap: () => s.deleteIncome(r),
+                          ),
                         ],
                       ),
                     );
@@ -192,7 +229,9 @@ Future<void> _openIncomeForm(BuildContext context, AppState s) async {
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setSt) {
-        final selectedCust = customers.where((c) => c.id.toString() == custId).toList();
+        final selectedCust = customers
+            .where((c) => c.id.toString() == custId)
+            .toList();
         return GlassDialogShell(
           title: '新增收入记录',
           onConfirm: () async {
@@ -201,19 +240,25 @@ Future<void> _openIncomeForm(BuildContext context, AppState s) async {
               showToast('请选择客户');
               return;
             }
-            await s.saveIncome(IncomeRecord(
-              date: parseDate(date),
-              customerId: cid,
-              orderId: int.tryParse(order) ?? 0,
-              taxedAmount: double.tryParse(taxed) ?? 0,
-              untaxedAmount: double.tryParse(untaxed) ?? 0,
-              vatRate: double.tryParse(vat) ?? 0.13,
-            ));
+            await s.saveIncome(
+              IncomeRecord(
+                date: parseDate(date),
+                customerId: cid,
+                orderId: int.tryParse(order) ?? 0,
+                taxedAmount: double.tryParse(taxed) ?? 0,
+                untaxedAmount: double.tryParse(untaxed) ?? 0,
+                vatRate: double.tryParse(vat) ?? 0.13,
+              ),
+            );
             if (ctx.mounted) Navigator.pop(ctx);
           },
           child: Column(
             children: [
-              AppTextField(label: '日期', initial: date, onChanged: (v) => setSt(() => date = v)),
+              AppTextField(
+                label: '日期',
+                initial: date,
+                onChanged: (v) => setSt(() => date = v),
+              ),
               AppDropdown<Customer>(
                 label: '客户',
                 value: selectedCust.isEmpty ? null : selectedCust.first,
@@ -221,7 +266,11 @@ Future<void> _openIncomeForm(BuildContext context, AppState s) async {
                 display: (c) => c.name,
                 onChanged: (c) => setSt(() => custId = c.id.toString()),
               ),
-              AppTextField(label: '订单编号', initial: order, onChanged: (v) => setSt(() => order = v)),
+              AppTextField(
+                label: '订单编号',
+                initial: order,
+                onChanged: (v) => setSt(() => order = v),
+              ),
               NumberField(
                 label: '含税金额',
                 initial: taxed,
@@ -234,8 +283,16 @@ Future<void> _openIncomeForm(BuildContext context, AppState s) async {
                   }
                 }),
               ),
-              NumberField(label: '未税金额(自动)', initial: untaxed, onChanged: (v) => setSt(() => untaxed = v)),
-              NumberField(label: '税率', initial: vat, onChanged: (v) => setSt(() => vat = v)),
+              NumberField(
+                label: '未税金额(自动)',
+                initial: untaxed,
+                onChanged: (v) => setSt(() => untaxed = v),
+              ),
+              NumberField(
+                label: '税率',
+                initial: vat,
+                onChanged: (v) => setSt(() => vat = v),
+              ),
             ],
           ),
         );
@@ -272,7 +329,10 @@ class _ExpenseTab extends StatelessWidget {
                   itemBuilder: (context, i) {
                     final e = s.expenses[i];
                     return GlassCard(
-                      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
                       padding: const EdgeInsets.all(12),
                       child: Row(
                         children: [
@@ -280,14 +340,29 @@ class _ExpenseTab extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('${fmtDate(e.date)}　${e.category}', style: const TextStyle(fontSize: 13)),
-                                if (e.note.isNotEmpty) Text(e.note, style: const TextStyle(fontSize: 12)),
+                                Text(
+                                  '${fmtDate(e.date)}　${e.category}',
+                                  style: const TextStyle(fontSize: 13),
+                                ),
+                                if (e.note.isNotEmpty)
+                                  Text(
+                                    e.note,
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
                               ],
                             ),
                           ),
-                          Text(fmtMoney(e.amount), style: const TextStyle(fontWeight: FontWeight.bold)),
+                          Text(
+                            fmtMoney(e.amount),
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
                           const SizedBox(width: 4),
-                          GlassIconButton(icon: Icons.delete_outline, size: 32, color: lossRed, onTap: () => s.deleteExpense(e)),
+                          GlassIconButton(
+                            icon: Icons.delete_outline,
+                            size: 32,
+                            color: lossRed,
+                            onTap: () => s.deleteExpense(e),
+                          ),
                         ],
                       ),
                     );
@@ -296,7 +371,11 @@ class _ExpenseTab extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-          child: GlassButton(text: '导出财务明细 Excel', expand: true, onTap: () => s.exportFinance()),
+          child: GlassButton(
+            text: '导出财务明细 Excel',
+            expand: true,
+            onTap: () => s.exportFinance(),
+          ),
         ),
       ],
     );
@@ -320,12 +399,23 @@ Future<void> _openExpenseForm(BuildContext context, AppState s) async {
             showToast('请填写金额');
             return;
           }
-          await s.saveExpense(ExpenseRecord(date: parseDate(date), category: category, amount: a, note: note));
+          await s.saveExpense(
+            ExpenseRecord(
+              date: parseDate(date),
+              category: category,
+              amount: a,
+              note: note,
+            ),
+          );
           if (ctx.mounted) Navigator.pop(ctx);
         },
         child: Column(
           children: [
-            AppTextField(label: '日期', initial: date, onChanged: (v) => setSt(() => date = v)),
+            AppTextField(
+              label: '日期',
+              initial: date,
+              onChanged: (v) => setSt(() => date = v),
+            ),
             AppDropdown<String>(
               label: '费用类别',
               value: category,
@@ -333,8 +423,16 @@ Future<void> _openExpenseForm(BuildContext context, AppState s) async {
               display: (v) => v,
               onChanged: (v) => setSt(() => category = v),
             ),
-            NumberField(label: '金额 *', initial: amount, onChanged: (v) => setSt(() => amount = v)),
-            AppTextField(label: '备注', initial: note, onChanged: (v) => setSt(() => note = v)),
+            NumberField(
+              label: '金额 *',
+              initial: amount,
+              onChanged: (v) => setSt(() => amount = v),
+            ),
+            AppTextField(
+              label: '备注',
+              initial: note,
+              onChanged: (v) => setSt(() => note = v),
+            ),
           ],
         ),
       ),
@@ -361,9 +459,15 @@ class _ReceivableTabState extends State<_ReceivableTab> {
     final custMap = {for (final c in s.customers) c.id: c};
     final list = s.receivables;
     final now = DateTime.now().millisecondsSinceEpoch;
-    final unpaid = list.fold<double>(0, (a, r) => a + r.amount - r.receivedAmount);
+    final unpaid = list.fold<double>(
+      0,
+      (a, r) => a + r.amount - r.receivedAmount,
+    );
     final overdue = list
-        .where((r) => r.dueDate > 0 && r.dueDate < now && r.receivedAmount < r.amount)
+        .where(
+          (r) =>
+              r.dueDate > 0 && r.dueDate < now && r.receivedAmount < r.amount,
+        )
         .fold<double>(0, (a, r) => a + r.amount - r.receivedAmount);
     final taxableTotal = list.fold<double>(0, (a, r) => a + r.amount);
     final byCustomer = Repository.receivablesByCustomer(list);
@@ -375,11 +479,19 @@ class _ReceivableTabState extends State<_ReceivableTab> {
           child: Row(
             children: [
               Expanded(
-                child: MetricCard(title: '未收合计', value: fmtMoney(unpaid), color: warningOrange),
+                child: MetricCard(
+                  title: '未收合计',
+                  value: fmtMoney(unpaid),
+                  color: warningOrange,
+                ),
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: MetricCard(title: '已逾期', value: fmtMoney(overdue), color: lossRed),
+                child: MetricCard(
+                  title: '已逾期',
+                  value: fmtMoney(overdue),
+                  color: lossRed,
+                ),
               ),
             ],
           ),
@@ -397,11 +509,17 @@ class _ReceivableTabState extends State<_ReceivableTab> {
                   const Text('客户含税合计', style: TextStyle(fontSize: 13)),
                   Text(
                     fmtMoney(taxableTotal),
-                    style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                   ),
                 ],
               ),
-              Text('点击${showSummary ? '收起' : '查看'}各客户未结余额', style: const TextStyle(fontSize: 11, color: Colors.grey)),
+              Text(
+                '点击${showSummary ? '收起' : '查看'}各客户未结余额',
+                style: const TextStyle(fontSize: 11, color: Colors.grey),
+              ),
               if (showSummary) ...[
                 const SizedBox(height: 8),
                 for (final c in byCustomer)
@@ -410,10 +528,18 @@ class _ReceivableTabState extends State<_ReceivableTab> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('${custMap[c.customerId]?.name ?? '客户${c.customerId}'}（${c.count}笔）', style: const TextStyle(fontSize: 12)),
+                        Text(
+                          '${custMap[c.customerId]?.name ?? '客户${c.customerId}'}（${c.count}笔）',
+                          style: const TextStyle(fontSize: 12),
+                        ),
                         Text(
                           '含税${fmtMoney(c.taxableTotal)} 未结${fmtMoney(c.unreceived)}',
-                          style: TextStyle(fontSize: 12, color: c.unreceived > 0 ? warningOrange : Colors.grey),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: c.unreceived > 0
+                                ? warningOrange
+                                : Colors.grey,
+                          ),
                         ),
                       ],
                     ),
@@ -424,7 +550,11 @@ class _ReceivableTabState extends State<_ReceivableTab> {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          child: GlassButton(text: '＋ 新增应收账款', expand: true, onTap: () => _openReceivableForm(context, s)),
+          child: GlassButton(
+            text: '＋ 新增应收账款',
+            expand: true,
+            onTap: () => _openReceivableForm(context, s),
+          ),
         ),
         Expanded(
           child: list.isEmpty
@@ -435,17 +565,25 @@ class _ReceivableTabState extends State<_ReceivableTab> {
                   itemBuilder: (context, i) {
                     final r = list[i];
                     final remain = r.amount - r.receivedAmount;
-                    final overDays = (r.dueDate > 0 && remain > 0) ? ((now - r.dueDate) ~/ 86400000).clamp(0, 99999) : 0;
+                    final overDays = (r.dueDate > 0 && remain > 0)
+                        ? ((now - r.dueDate) ~/ 86400000).clamp(0, 99999)
+                        : 0;
                     final stateText = remain <= 0
                         ? '已结清'
                         : (overDays > 0
-                            ? '已逾期${overDays}天'
-                            : (r.dueDate > 0 && r.dueDate - now <= 7 * 86400000 ? '即将到期' : '未到期'));
+                              ? '已逾期${overDays}天'
+                              : (r.dueDate > 0 &&
+                                        r.dueDate - now <= 7 * 86400000
+                                    ? '即将到期'
+                                    : '未到期'));
                     final stColor = overDays > 0
                         ? lossRed
                         : (remain <= 0 ? profitGreen : warningOrange);
                     return GlassCard(
-                      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
                       padding: const EdgeInsets.all(12),
                       child: Row(
                         children: [
@@ -453,19 +591,30 @@ class _ReceivableTabState extends State<_ReceivableTab> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('${custMap[r.customerId]?.name ?? '客户${r.customerId}'}　订单${r.orderId}', style: const TextStyle(fontSize: 13)),
+                                Text(
+                                  '${custMap[r.customerId]?.name ?? '客户${r.customerId}'}　订单${r.orderId}',
+                                  style: const TextStyle(fontSize: 13),
+                                ),
                                 Text(
                                   '应收${fmtMoney(r.amount)}　已收${fmtMoney(r.receivedAmount)}　未收${fmtMoney(remain)}',
                                   style: const TextStyle(fontSize: 12),
                                 ),
                                 Text(
                                   '开票${fmtDate(r.invoiceDate)}　账期${r.paymentTermsDays}天　到期${fmtDate(r.dueDate)}　$stateText',
-                                  style: TextStyle(fontSize: 12, color: stColor),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: stColor,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
-                          GlassIconButton(icon: Icons.delete_outline, size: 32, color: lossRed, onTap: () => s.deleteReceivable(r)),
+                          GlassIconButton(
+                            icon: Icons.delete_outline,
+                            size: 32,
+                            color: lossRed,
+                            onTap: () => s.deleteReceivable(r),
+                          ),
                         ],
                       ),
                     );
@@ -484,7 +633,8 @@ Future<void> _openReceivableForm(BuildContext context, AppState s) async {
   String amount = '';
   String received = '0';
   String invoiceDate = fmtDate(DateTime.now().millisecondsSinceEpoch);
-  String terms = (customers.isNotEmpty ? customers.first.paymentTermsDays : 30).toString();
+  String terms = (customers.isNotEmpty ? customers.first.paymentTermsDays : 30)
+      .toString();
   String due = fmtDate(DateTime.now().millisecondsSinceEpoch + 30 * 86400000);
 
   void recalcDue() {
@@ -497,7 +647,9 @@ Future<void> _openReceivableForm(BuildContext context, AppState s) async {
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setSt) {
-        final selectedCust = customers.where((c) => c.id.toString() == custId).toList();
+        final selectedCust = customers
+            .where((c) => c.id.toString() == custId)
+            .toList();
         return GlassDialogShell(
           title: '新增应收账款',
           onConfirm: () async {
@@ -506,16 +658,18 @@ Future<void> _openReceivableForm(BuildContext context, AppState s) async {
               showToast('请选择客户');
               return;
             }
-            await s.saveReceivable(Receivable(
-              customerId: cid,
-              orderId: int.tryParse(order) ?? 0,
-              amount: double.tryParse(amount) ?? 0,
-              receivedAmount: double.tryParse(received) ?? 0,
-              reconcileDate: parseDate(invoiceDate),
-              invoiceDate: parseDate(invoiceDate),
-              paymentTermsDays: int.tryParse(terms) ?? 0,
-              dueDate: parseDate(due),
-            ));
+            await s.saveReceivable(
+              Receivable(
+                customerId: cid,
+                orderId: int.tryParse(order) ?? 0,
+                amount: double.tryParse(amount) ?? 0,
+                receivedAmount: double.tryParse(received) ?? 0,
+                reconcileDate: parseDate(invoiceDate),
+                invoiceDate: parseDate(invoiceDate),
+                paymentTermsDays: int.tryParse(terms) ?? 0,
+                dueDate: parseDate(due),
+              ),
+            );
             if (ctx.mounted) Navigator.pop(ctx);
           },
           child: Column(
@@ -531,7 +685,11 @@ Future<void> _openReceivableForm(BuildContext context, AppState s) async {
                   recalcDue();
                 }),
               ),
-              AppTextField(label: '订单编号', initial: order, onChanged: (v) => setSt(() => order = v)),
+              AppTextField(
+                label: '订单编号',
+                initial: order,
+                onChanged: (v) => setSt(() => order = v),
+              ),
               AppTextField(
                 label: '开票发生日期',
                 initial: invoiceDate,
@@ -548,12 +706,27 @@ Future<void> _openReceivableForm(BuildContext context, AppState s) async {
                   recalcDue();
                 }),
               ),
-              AppTextField(label: '约定付款到期日', initial: due, onChanged: (v) => setSt(() => due = v)),
-              NumberField(label: '应收账款金额 *', initial: amount, onChanged: (v) => setSt(() => amount = v)),
-              NumberField(label: '已收金额', initial: received, onChanged: (v) => setSt(() => received = v)),
+              AppTextField(
+                label: '约定付款到期日',
+                initial: due,
+                onChanged: (v) => setSt(() => due = v),
+              ),
+              NumberField(
+                label: '应收账款金额 *',
+                initial: amount,
+                onChanged: (v) => setSt(() => amount = v),
+              ),
+              NumberField(
+                label: '已收金额',
+                initial: received,
+                onChanged: (v) => setSt(() => received = v),
+              ),
               const Padding(
                 padding: EdgeInsets.only(bottom: 6),
-                child: Text('到期日 = 开票日期 + 账期天数（可手动修改）', style: TextStyle(fontSize: 11, color: Colors.grey)),
+                child: Text(
+                  '到期日 = 开票日期 + 账期天数（可手动修改）',
+                  style: TextStyle(fontSize: 11, color: Colors.grey),
+                ),
               ),
             ],
           ),
@@ -579,9 +752,16 @@ class _PayrollTabState extends State<_PayrollTab> {
   @override
   Widget build(BuildContext context) {
     final s = widget.state;
-    final months = s.payrollSheets.map((e) => e.monthKey).where((m) => m.isNotEmpty).toSet().toList()
-      ..sort((a, b) => b.compareTo(a));
-    final shown = s.payrollSheets.where((x) => filterMonth.isEmpty || x.monthKey == filterMonth).toList();
+    final months =
+        s.payrollSheets
+            .map((e) => e.monthKey)
+            .where((m) => m.isNotEmpty)
+            .toSet()
+            .toList()
+          ..sort((a, b) => b.compareTo(a));
+    final shown = s.payrollSheets
+        .where((x) => filterMonth.isEmpty || x.monthKey == filterMonth)
+        .toList();
 
     return Column(
       children: [
@@ -597,7 +777,10 @@ class _PayrollTabState extends State<_PayrollTab> {
                 Padding(
                   padding: const EdgeInsets.only(right: 4),
                   child: ChoiceChip(
-                    label: Text(m.isEmpty ? '全部' : m, style: const TextStyle(fontSize: 12)),
+                    label: Text(
+                      m.isEmpty ? '全部' : m,
+                      style: const TextStyle(fontSize: 12),
+                    ),
                     selected: filterMonth == m,
                     onSelected: (_) => setState(() => filterMonth = m),
                   ),
@@ -614,13 +797,22 @@ class _PayrollTabState extends State<_PayrollTab> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('工资表（${shown.length}）', style: const TextStyle(fontWeight: FontWeight.bold)),
-                    const Text('标题中的月份可自行填写，按月份查询历史。', style: TextStyle(fontSize: 11, color: Colors.grey)),
+                    Text(
+                      '工资表（${shown.length}）',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    const Text(
+                      '标题中的月份可自行填写，按月份查询历史。',
+                      style: TextStyle(fontSize: 11, color: Colors.grey),
+                    ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              GlassButton(text: '＋ 新建工资表', onTap: () => _openSheetForm(context, s, null)),
+              GlassButton(
+                text: '＋ 新建工资表',
+                onTap: () => _openSheetForm(context, s, null),
+              ),
             ],
           ),
         ),
@@ -633,7 +825,10 @@ class _PayrollTabState extends State<_PayrollTab> {
                   itemBuilder: (context, i) {
                     final sh = shown[i];
                     return GlassCard(
-                      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
                       padding: const EdgeInsets.all(12),
                       onTap: () => _openSheetDetail(context, s, sh),
                       child: Row(
@@ -642,9 +837,19 @@ class _PayrollTabState extends State<_PayrollTab> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(sh.title.isEmpty ? '（未命名工资表）' : sh.title,
-                                    style: const TextStyle(fontWeight: FontWeight.bold)),
-                                Text('归属月份 ${sh.monthKey}', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                                Text(
+                                  sh.title.isEmpty ? '（未命名工资表）' : sh.title,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  '归属月份 ${sh.monthKey}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -662,14 +867,22 @@ class _PayrollTabState extends State<_PayrollTab> {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-          child: GlassButton(text: '导出工资表 Excel', expand: true, onTap: () => s.exportPayroll()),
+          child: GlassButton(
+            text: '导出工资表 Excel',
+            expand: true,
+            onTap: () => s.exportPayroll(),
+          ),
         ),
       ],
     );
   }
 }
 
-Future<void> _openSheetForm(BuildContext context, AppState s, PayrollSheet? editing) async {
+Future<void> _openSheetForm(
+  BuildContext context,
+  AppState s,
+  PayrollSheet? editing,
+) async {
   final now = DateTime.now();
   String title = editing?.title ?? '${now.month}月工资表';
   String monthKey = editing?.monthKey ?? monthKeyOf(now.millisecondsSinceEpoch);
@@ -688,36 +901,48 @@ Future<void> _openSheetForm(BuildContext context, AppState s, PayrollSheet? edit
             showToast('请填写归属月份');
             return;
           }
-          await s.savePayrollSheet(PayrollSheet(
-            id: editing?.id ?? 0,
-            monthKey: monthKey.trim(),
-            title: title.trim(),
-            createdAt: editing?.createdAt,
-          ));
+          await s.savePayrollSheet(
+            PayrollSheet(
+              id: editing?.id ?? 0,
+              monthKey: monthKey.trim(),
+              title: title.trim(),
+              createdAt: editing?.createdAt,
+            ),
+          );
           if (ctx.mounted) Navigator.pop(ctx);
         },
         child: Column(
           children: [
-            AppTextField(label: '工资表标题 *（如：12月工资表）', initial: title, onChanged: (v) => setSt(() => title = v)),
-            AppTextField(label: '归属月份（yyyy-MM）', initial: monthKey, onChanged: (v) => setSt(() => monthKey = v)),
+            AppTextField(
+              label: '工资表标题 *（如：12月工资表）',
+              initial: title,
+              onChanged: (v) => setSt(() => title = v),
+            ),
+            AppTextField(
+              label: '归属月份（yyyy-MM）',
+              initial: monthKey,
+              onChanged: (v) => setSt(() => monthKey = v),
+            ),
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(
                 onPressed: () async {
-                  final picked = await showDatePicker(
-                    context: ctx,
-                    initialDate: DateTime.now(),
-                    firstDate: DateTime(2000),
-                    lastDate: DateTime(2100),
+                  final picked = await showGlassDatePicker(
+                    ctx,
+                    initialMs: parseDate('$monthKey-01'),
                   );
-                  if (picked != null) setSt(() => monthKey = monthKeyOf(picked.millisecondsSinceEpoch));
+                  if (picked != null)
+                    setSt(() => monthKey = monthKeyOf(picked));
                 },
                 child: const Text('从日历选择月份'),
               ),
             ),
             const Align(
               alignment: Alignment.centerLeft,
-              child: Text('可按归属月份查询历史工资表；标题文字可随意填写。', style: TextStyle(fontSize: 11, color: Colors.grey)),
+              child: Text(
+                '可按归属月份查询历史工资表；标题文字可随意填写。',
+                style: TextStyle(fontSize: 11, color: Colors.grey),
+              ),
             ),
           ],
         ),
@@ -726,7 +951,11 @@ Future<void> _openSheetForm(BuildContext context, AppState s, PayrollSheet? edit
   );
 }
 
-Future<void> _openSheetDetail(BuildContext context, AppState s, PayrollSheet sheet) async {
+Future<void> _openSheetDetail(
+  BuildContext context,
+  AppState s,
+  PayrollSheet sheet,
+) async {
   await showDialog<void>(
     context: context,
     builder: (ctx) => StatefulBuilder(
@@ -744,7 +973,10 @@ Future<void> _openSheetDetail(BuildContext context, AppState s, PayrollSheet she
               children: [
                 Text(
                   '${sheet.monthKey}　共 ${items.length} 人　合计 ${fmtMoney(total)}',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                 ),
                 Align(
                   alignment: Alignment.centerLeft,
@@ -759,12 +991,18 @@ Future<void> _openSheetDetail(BuildContext context, AppState s, PayrollSheet she
                 if (items.isEmpty)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Text('暂无工资行，点下方添加。', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                    child: Text(
+                      '暂无工资行，点下方添加。',
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
                   ),
                 for (final it in items)
                   GlassCard(
                     margin: const EdgeInsets.symmetric(vertical: 3),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     radius: 14,
                     child: Row(
                       children: [
@@ -778,13 +1016,32 @@ Future<void> _openSheetDetail(BuildContext context, AppState s, PayrollSheet she
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(it.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                                if (it.note.isNotEmpty) Text(it.note, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                                Text(
+                                  it.name,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                                if (it.note.isNotEmpty)
+                                  Text(
+                                    it.note,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
                               ],
                             ),
                           ),
                         ),
-                        Text(fmtMoney(it.amount), style: const TextStyle(fontWeight: FontWeight.bold, color: profitGreen)),
+                        Text(
+                          fmtMoney(it.amount),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: profitGreen,
+                          ),
+                        ),
                         GlassIconButton(
                           icon: Icons.delete_outline,
                           size: 30,
@@ -815,7 +1072,12 @@ Future<void> _openSheetDetail(BuildContext context, AppState s, PayrollSheet she
   );
 }
 
-Future<void> _openItemForm(BuildContext context, AppState s, int sheetId, PayrollItem? editing) async {
+Future<void> _openItemForm(
+  BuildContext context,
+  AppState s,
+  int sheetId,
+  PayrollItem? editing,
+) async {
   String name = editing?.name ?? '';
   String amount = (editing?.amount ?? 0) == 0 ? '' : editing!.amount.toString();
   String note = editing?.note ?? '';
@@ -830,20 +1092,34 @@ Future<void> _openItemForm(BuildContext context, AppState s, int sheetId, Payrol
             showToast('请填写姓名');
             return;
           }
-          await s.savePayrollItem(PayrollItem(
-            id: editing?.id ?? 0,
-            sheetId: sheetId,
-            name: name.trim(),
-            amount: double.tryParse(amount) ?? 0,
-            note: note.trim(),
-          ));
+          await s.savePayrollItem(
+            PayrollItem(
+              id: editing?.id ?? 0,
+              sheetId: sheetId,
+              name: name.trim(),
+              amount: double.tryParse(amount) ?? 0,
+              note: note.trim(),
+            ),
+          );
           if (ctx.mounted) Navigator.pop(ctx);
         },
         child: Column(
           children: [
-            AppTextField(label: '姓名 *', initial: name, onChanged: (v) => setSt(() => name = v)),
-            NumberField(label: '工资金额 *', initial: amount, onChanged: (v) => setSt(() => amount = v)),
-            AppTextField(label: '备注', initial: note, onChanged: (v) => setSt(() => note = v)),
+            AppTextField(
+              label: '姓名 *',
+              initial: name,
+              onChanged: (v) => setSt(() => name = v),
+            ),
+            NumberField(
+              label: '工资金额 *',
+              initial: amount,
+              onChanged: (v) => setSt(() => amount = v),
+            ),
+            AppTextField(
+              label: '备注',
+              initial: note,
+              onChanged: (v) => setSt(() => note = v),
+            ),
           ],
         ),
       ),

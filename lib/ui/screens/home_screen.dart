@@ -15,7 +15,17 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  static const _labels = ['今天', '昨天', '本月', '上月', '近7天', '近30天', '近90天', '近12月', '自定义'];
+  static const _labels = [
+    '今天',
+    '昨天',
+    '本月',
+    '上月',
+    '近7天',
+    '近30天',
+    '近90天',
+    '近12月',
+    '自定义',
+  ];
   int range = 2;
   late int customFrom;
   late int customTo;
@@ -55,19 +65,16 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _pickDate({required bool isFrom}) async {
-    final initial = DateTime.fromMillisecondsSinceEpoch(isFrom ? customFrom : customTo);
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: initial,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
+    final picked = await showGlassDatePicker(
+      context,
+      initialMs: isFrom ? customFrom : customTo,
     );
     if (picked != null) {
       setState(() {
         if (isFrom) {
-          customFrom = picked.millisecondsSinceEpoch;
+          customFrom = picked;
         } else {
-          customTo = picked.millisecondsSinceEpoch + 86399999;
+          customTo = picked + 86399999;
         }
       });
     }
@@ -79,7 +86,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final (from, to) = _range();
     final summary = s.summaryFor(from, to);
     final dark = ThemeController.of(context).dark;
-    final hintColor = (dark ? Colors.white : const Color(0xFF10233B)).withOpacity(0.7);
+    final hintColor = (dark ? Colors.white : const Color(0xFF10233B))
+        .withOpacity(0.7);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
@@ -87,15 +95,28 @@ class _HomeScreenState extends State<HomeScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '激光焊接工厂经营助手',
+            '经营助手',
+            style: Theme.of(context).textTheme.headlineLarge
+                ?.copyWith(fontSize: 32),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            '激光焊接工厂经营概览',
             style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              color: Theme.of(context).colorScheme.primary,
+              fontSize: 13,
+              color: hintColor,
+              fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 10),
-          Text('时间范围', style: TextStyle(fontSize: 13, color: hintColor)),
+          const SizedBox(height: 12),
+          Text(
+            '时间范围',
+            style: TextStyle(
+              fontSize: 13,
+              color: hintColor,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           const SizedBox(height: 4),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -105,7 +126,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   Padding(
                     padding: const EdgeInsets.only(right: 4),
                     child: ChoiceChip(
-                      label: Text(_labels[i], style: const TextStyle(fontSize: 12)),
+                      label: Text(
+                        _labels[i],
+                        style: const TextStyle(fontSize: 12),
+                      ),
                       selected: range == i,
                       onSelected: (_) => setState(() => range = i),
                     ),
@@ -118,11 +142,17 @@ class _HomeScreenState extends State<HomeScreen> {
             Row(
               children: [
                 Expanded(
-                  child: GlassButton(text: '起 ${fmtDate(from)}', onTap: () => _pickDate(isFrom: true)),
+                  child: GlassButton(
+                    text: '起 ${fmtDate(from)}',
+                    onTap: () => _pickDate(isFrom: true),
+                  ),
                 ),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: GlassButton(text: '止 ${fmtDate(to)}', onTap: () => _pickDate(isFrom: false)),
+                  child: GlassButton(
+                    text: '止 ${fmtDate(to)}',
+                    onTap: () => _pickDate(isFrom: false),
+                  ),
                 ),
               ],
             ),
@@ -167,7 +197,11 @@ class _HomeScreenState extends State<HomeScreen> {
               value: '${summary.netMargin.toStringAsFixed(2)}%',
               color: summary.netMargin >= 0 ? profitGreen : lossRed,
             ),
-            MetricCard(title: '应收账款', value: fmtMoney(summary.receivable), color: warningOrange),
+            MetricCard(
+              title: '应收账款',
+              value: fmtMoney(summary.receivable),
+              color: warningOrange,
+            ),
           ),
           if (summary.overdue > 0) ...[
             const SizedBox(height: 10),
@@ -182,13 +216,29 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 14),
           SectionTitle('快捷入口'),
           _pair(
-            GlassButton(text: '客户', expand: true, onTap: () => widget.onNavigate('customer')),
-            GlassButton(text: '员工', expand: true, onTap: () => widget.onNavigate('employee')),
+            GlassButton(
+              text: '客户',
+              expand: true,
+              onTap: () => widget.onNavigate('customer'),
+            ),
+            GlassButton(
+              text: '员工',
+              expand: true,
+              onTap: () => widget.onNavigate('employee'),
+            ),
           ),
           const SizedBox(height: 6),
           _pair(
-            GlassButton(text: '设备', expand: true, onTap: () => widget.onNavigate('device')),
-            GlassButton(text: '报表', expand: true, onTap: () => widget.onNavigate('report')),
+            GlassButton(
+              text: '设备',
+              expand: true,
+              onTap: () => widget.onNavigate('device'),
+            ),
+            GlassButton(
+              text: '报表',
+              expand: true,
+              onTap: () => widget.onNavigate('report'),
+            ),
           ),
         ],
       ),

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../export/backup.dart';
@@ -33,7 +34,8 @@ class _MineScreenState extends State<MineScreen> {
         final ok = await showConfirmDialog(
           context,
           title: '确认恢复数据',
-          message: '此操作将清空当前所有数据并用备份文件覆盖，且不可撤销。'
+          message:
+              '此操作将清空当前所有数据并用备份文件覆盖，且不可撤销。'
               '共 ${(result.data!['customers'] as List?)?.length ?? 0} 个客户、'
               '${(result.data!['orders'] as List?)?.length ?? 0} 个订单。建议先手动备份当前数据。',
           confirmText: '确认恢复',
@@ -43,7 +45,8 @@ class _MineScreenState extends State<MineScreen> {
         }
       }
     } catch (e) {
-      if (mounted) setState(() => validateResult = BackupResult(false, '读取文件失败：$e'));
+      if (mounted)
+        setState(() => validateResult = BackupResult(false, '读取文件失败：$e'));
     }
   }
 
@@ -58,8 +61,11 @@ class _MineScreenState extends State<MineScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('系统设置',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary)),
+          Text(
+            '我的',
+            style: Theme.of(context).textTheme.headlineLarge
+                ?.copyWith(fontSize: 32),
+          ),
           const SizedBox(height: 8),
           const SectionTitle('外观'),
           const Text('主题模式', style: TextStyle(fontSize: 14)),
@@ -73,7 +79,10 @@ class _MineScreenState extends State<MineScreen> {
                 [true, '深色'],
               ])
                 ChoiceChip(
-                  label: Text(e[1] as String, style: const TextStyle(fontSize: 12)),
+                  label: Text(
+                    e[1] as String,
+                    style: const TextStyle(fontSize: 12),
+                  ),
                   selected: tc.mode == e[0],
                   onSelected: (_) => tc.onModeChanged(e[0] as bool?),
                 ),
@@ -81,26 +90,40 @@ class _MineScreenState extends State<MineScreen> {
           ),
           const SizedBox(height: 6),
           const SectionTitle('客户管理'),
-          const Text('添加客户名称后，可在「订单 → 新增订单」中直接选择引用。', style: TextStyle(fontSize: 12, color: Colors.grey)),
+          const Text(
+            '添加客户名称后，可在「订单 → 新增订单」中直接选择引用。',
+            style: TextStyle(fontSize: 12, color: Colors.grey),
+          ),
           const SizedBox(height: 6),
-          GlassButton(
-            text: '进入客户管理（新增 / 编辑客户）',
-            expand: true,
+          GlassActionRow(
+            icon: CupertinoIcons.person_2,
+            title: '客户管理',
+            subtitle: '新增 / 编辑客户，订单中可直接引用',
             onTap: () => widget.onNavigate('customer'),
           ),
           const SectionTitle('数据导出（Excel）'),
-          _exportBtn('导出客户数据', s.exportCustomers),
-          _exportBtn('导出订单数据', s.exportOrders),
-          _exportBtn('导出每日工资记录', s.exportWages),
-          _exportBtn('导出月度工资表', s.exportPayroll),
-          _exportBtn('导出财务明细', s.exportFinance),
-          _exportBtn('导出月度利润报表', () => s.exportMonthlyReport(monthStart(now), now)),
+          _exportBtn('导出客户数据', CupertinoIcons.person_2, s.exportCustomers),
+          _exportBtn('导出订单数据', CupertinoIcons.doc_text_fill, s.exportOrders),
+          _exportBtn('导出每日工资记录', CupertinoIcons.clock, s.exportWages),
+          _exportBtn('导出月度工资表', CupertinoIcons.doc_on_doc, s.exportPayroll),
+          _exportBtn('导出财务明细', CupertinoIcons.creditcard_fill, s.exportFinance),
+          _exportBtn(
+            '导出月度利润报表',
+            CupertinoIcons.chart_bar_alt_fill,
+            () => s.exportMonthlyReport(monthStart(now), now),
+          ),
           const SectionTitle('备份与恢复'),
-          const Text('数据保存在本机，建议定期备份。恢复前会进行完整性检查，确认后才覆盖现有数据。',
-              style: TextStyle(fontSize: 12, color: Colors.grey)),
+          const Text(
+            '数据保存在本机，建议定期备份。恢复前会进行完整性检查，确认后才覆盖现有数据。',
+            style: TextStyle(fontSize: 12, color: Colors.grey),
+          ),
           const SizedBox(height: 6),
-          _exportBtn('手动备份（导出全部数据）', s.exportBackup),
-          _exportBtn('数据恢复（从备份文件）', _pickBackup),
+          _exportBtn('手动备份（导出全部数据）', CupertinoIcons.doc_on_doc, s.exportBackup),
+          _exportBtn(
+            '数据恢复（从备份文件）',
+            CupertinoIcons.arrow_up_arrow_down,
+            _pickBackup,
+          ),
           if (validateResult != null)
             GlassCard(
               margin: const EdgeInsets.symmetric(vertical: 8),
@@ -115,7 +138,10 @@ class _MineScreenState extends State<MineScreen> {
                       color: validateResult!.ok ? profitGreen : lossRed,
                     ),
                   ),
-                  Text(validateResult!.message, style: const TextStyle(fontSize: 12)),
+                  Text(
+                    validateResult!.message,
+                    style: const TextStyle(fontSize: 12),
+                  ),
                 ],
               ),
             ),
@@ -131,10 +157,11 @@ class _MineScreenState extends State<MineScreen> {
     );
   }
 
-  Widget _exportBtn(String text, Future<void> Function() action) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: GlassButton(text: text, expand: true, onTap: action),
-    );
+  Widget _exportBtn(
+    String text,
+    IconData icon,
+    Future<void> Function() action,
+  ) {
+    return GlassActionRow(icon: icon, title: text, onTap: action);
   }
 }

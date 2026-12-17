@@ -1,4 +1,6 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'state/app_state.dart';
 import 'ui/screens/customer_screen.dart';
@@ -37,21 +39,32 @@ class _LaserAppState extends State<LaserApp> {
 
   @override
   Widget build(BuildContext context) {
-    final systemDark = MediaQuery.of(context).platformBrightness == Brightness.dark;
+    final systemDark =
+        MediaQuery.of(context).platformBrightness == Brightness.dark;
     final dark = darkMode ?? systemDark;
     return AnimatedBuilder(
       animation: state,
       builder: (context, _) {
-        return MaterialApp(
-          title: '激光焊接工厂经营助手',
-          debugShowCheckedModeBanner: false,
-          scaffoldMessengerKey: messengerKey,
-          theme: buildAppTheme(dark),
-          home: ThemeController(
-            dark: dark,
-            mode: darkMode,
-            onModeChanged: (v) => setState(() => darkMode = v),
-            child: AppShell(
+        // ThemeController 必须位于 MaterialApp 之上：
+        // 弹窗（showDialog / 日期选择）挂在 Navigator 的 Overlay 下，不在 home 内，
+        // 若 ThemeController 只包在 home 里，弹窗内 ThemeController.of(context) 会取到 null。
+        return ThemeController(
+          dark: dark,
+          mode: darkMode,
+          onModeChanged: (v) => setState(() => darkMode = v),
+          child: MaterialApp(
+            title: '激光焊接工厂经营助手',
+            debugShowCheckedModeBanner: false,
+            locale: const Locale('zh', 'CN'),
+            supportedLocales: const [Locale('zh', 'CN')],
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            scaffoldMessengerKey: messengerKey,
+            theme: buildAppTheme(dark),
+            home: AppShell(
               state: state,
               dark: dark,
               darkMode: darkMode,
@@ -87,11 +100,11 @@ class _AppShellState extends State<AppShell> {
   String? subRoute;
 
   static const _tabs = [
-    ['home', '首页', Icons.home_rounded],
-    ['profit', '利润', Icons.calculate_rounded],
-    ['order', '订单', Icons.receipt_long_rounded],
-    ['finance', '财务', Icons.account_balance_wallet_rounded],
-    ['mine', '我的', Icons.person_rounded],
+    ['home', '首页', CupertinoIcons.house_fill],
+    ['profit', '利润', CupertinoIcons.chart_pie_fill],
+    ['order', '订单', CupertinoIcons.doc_text_fill],
+    ['finance', '财务', CupertinoIcons.creditcard_fill],
+    ['mine', '我的', CupertinoIcons.person_crop_circle_fill],
   ];
 
   @override
@@ -101,7 +114,11 @@ class _AppShellState extends State<AppShell> {
     if (s.loading) {
       body = const Center(child: CircularProgressIndicator());
     } else if (subRoute != null) {
-      body = _SubScreen(route: subRoute!, state: s, onBack: () => setState(() => subRoute = null));
+      body = _SubScreen(
+        route: subRoute!,
+        state: s,
+        onBack: () => setState(() => subRoute = null),
+      );
     } else {
       body = Column(
         children: [
@@ -109,11 +126,17 @@ class _AppShellState extends State<AppShell> {
             child: IndexedStack(
               index: tab,
               children: [
-                HomeScreen(state: s, onNavigate: (r) => setState(() => subRoute = r)),
+                HomeScreen(
+                  state: s,
+                  onNavigate: (r) => setState(() => subRoute = r),
+                ),
                 ProfitScreen(state: s),
                 OrderScreen(state: s),
                 FinanceScreen(state: s),
-                MineScreen(state: s, onNavigate: (r) => setState(() => subRoute = r)),
+                MineScreen(
+                  state: s,
+                  onNavigate: (r) => setState(() => subRoute = r),
+                ),
               ],
             ),
           ),
@@ -146,42 +169,64 @@ class _GlassBottomBar extends StatelessWidget {
   final List<List<Object>> items;
   final ValueChanged<int> onSelect;
 
-  const _GlassBottomBar({required this.index, required this.items, required this.onSelect});
+  const _GlassBottomBar({
+    required this.index,
+    required this.items,
+    required this.onSelect,
+  });
 
   @override
   Widget build(BuildContext context) {
     final dark = ThemeController.of(context).dark;
-    final primary = Theme.of(context).colorScheme.primary;
-    final onSurface = Theme.of(context).colorScheme.onSurface;
+    final scheme = Theme.of(context).colorScheme;
+    final primary = scheme.primary;
+    final onSurface = scheme.onSurface;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+      padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
       child: GlassCard(
-        radius: 28,
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+        radius: 34,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
         child: Row(
           children: [
             for (var i = 0; i < items.length; i++)
               Expanded(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(20),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
                   onTap: () => onSelect(i),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    padding: const EdgeInsets.symmetric(vertical: 7),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(26),
+                      color: index == i
+                          ? primary.withValues(alpha: dark ? 0.24 : 0.12)
+                          : Colors.transparent,
+                    ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
                           items[i][2] as IconData,
-                          size: 24,
-                          color: index == i ? primary : onSurface.withOpacity(dark ? 0.7 : 0.55),
+                          size: 23,
+                          color: index == i
+                              ? primary
+                              : onSurface.withValues(alpha: dark ? 0.62 : 0.45),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           items[i][1] as String,
                           style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: index == i ? FontWeight.bold : FontWeight.normal,
-                            color: index == i ? primary : onSurface.withOpacity(dark ? 0.7 : 0.6),
+                            fontSize: 10.5,
+                            letterSpacing: 0.1,
+                            fontWeight: index == i
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: index == i
+                                ? primary
+                                : onSurface.withValues(
+                                    alpha: dark ? 0.62 : 0.45,
+                                  ),
                           ),
                         ),
                       ],
@@ -201,7 +246,11 @@ class _SubScreen extends StatelessWidget {
   final AppState state;
   final VoidCallback onBack;
 
-  const _SubScreen({required this.route, required this.state, required this.onBack});
+  const _SubScreen({
+    required this.route,
+    required this.state,
+    required this.onBack,
+  });
 
   String get _title {
     switch (route) {
@@ -241,12 +290,23 @@ class _SubScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+          padding: const EdgeInsets.fromLTRB(14, 6, 16, 4),
           child: Row(
             children: [
-              GlassIconButton(icon: Icons.arrow_back_rounded, onTap: onBack, size: 42),
-              const SizedBox(width: 12),
-              Text(_title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              GlassIconButton(
+                icon: CupertinoIcons.chevron_back,
+                onTap: onBack,
+                size: 40,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  _title,
+                  style: Theme.of(context).textTheme.titleLarge
+                      ?.copyWith(fontSize: 22),
+                ),
+              ),
             ],
           ),
         ),
