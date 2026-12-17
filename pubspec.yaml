@@ -1,0 +1,27 @@
+name: laser_welding_factory_app
+description: "激光焊接工厂经营助手（Flutter 版，支持 Android 与 iOS）"
+publish_to: 'none'
+
+version: 3.0.0+3
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  sqflite: ^2.4.1
+  path: ^1.9.0
+  path_provider: ^2.1.5
+  share_plus: ^10.1.4
+  file_selector: ^1.0.3
+  archive: ^3.6.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

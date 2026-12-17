@@ -1,0 +1,47 @@
+name: 构建 iOS 未签名 IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - 'lib/**'
+      - 'ios/**'
+      - 'pubspec.yaml'
+      - '.github/workflows/ios-unsigned.yml'
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: 查看构建环境
+        run: flutter --version && xcodebuild -version
+      - name: 拉取依赖
+        run: flutter pub get
+      - name: 构建 iOS（不签名）
+        run: flutter build ios --release --no-codesign
+      - name: 打包未签名 IPA（保留符号链接，适配全能签等重签工具）
+        run: |
+          set -e
+          APP=build/ios/iphoneos/Runner.app
+          test -d "$APP"
+          rm -rf Payload *.ipa
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry LaserWeldingFactoryAssistant-v3.0.0-unsigned.ipa Payload
+          ls -lh LaserWeldingFactoryAssistant-v3.0.0-unsigned.ipa
+          unzip -l LaserWeldingFactoryAssistant-v3.0.0-unsigned.ipa | grep -E "Payload/Runner.app/Runner$"
+          echo "### 构建成功" >> "$GITHUB_STEP_SUMMARY"
+          echo "下载下方 Artifact 中的 \`LaserWeldingFactoryAssistant-v3.0.0-unsigned.ipa\`，导入全能签即可用你的证书签名安装。" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-unsigned-ipa
+          path: LaserWeldingFactoryAssistant-v3.0.0-unsigned.ipa
+          retention-days: 30
