@@ -70,7 +70,7 @@ flutter build ios --release --no-codesign        # 产物：build/ios/iphoneos/R
 | 显示名称 | 激光焊接工厂经营助手 |
 | 版本 | 3.0.0（iOS build 3） |
 | 最低 iOS 版本 | iOS 15.0 |
-| 依赖管理 | Flutter 3.50 Swift Package Manager + `ios/Podfile`（CocoaPods 兜底，已固定 iOS 15.0） |
+| 依赖管理 | Flutter 3.50 默认 Swift Package Manager（纯 SPM，**不要添加 Podfile**，否则会报 Podfile.lock 不同步） |
 | App 图标 | 已替换为「Laser」文字图标（`ios/Runner/Assets.xcassets/AppIcon.appiconset`） |
 
 ## 数据互通
