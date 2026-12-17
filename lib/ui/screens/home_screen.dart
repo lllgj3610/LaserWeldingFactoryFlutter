@@ -85,9 +85,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final s = widget.state;
     final (from, to) = _range();
     final summary = s.summaryFor(from, to);
-    final dark = ThemeController.of(context).dark;
-    final hintColor = (dark ? Colors.white : const Color(0xFF10233B))
-        .withOpacity(0.7);
+    final hintColor = Theme.of(context).colorScheme.onSurface
+        .withValues(alpha: 0.58);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),

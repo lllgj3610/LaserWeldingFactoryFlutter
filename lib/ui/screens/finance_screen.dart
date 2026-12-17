@@ -37,17 +37,10 @@ class _FinanceScreenState extends State<FinanceScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-          child: GlassCard(
-            radius: 18,
-            padding: const EdgeInsets.all(4),
-            child: Row(
-              children: [
-                _tabBtn('收入', 0),
-                _tabBtn('支出', 1),
-                _tabBtn('应收', 2),
-                _tabBtn('工资表', 3),
-              ],
-            ),
+          child: IosSegmentedControl(
+            labels: const ['收入', '支出', '应收', '工资表'],
+            index: tab,
+            onChanged: (i) => setState(() => tab = i),
           ),
         ),
         Expanded(
@@ -62,35 +55,6 @@ class _FinanceScreenState extends State<FinanceScreen> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _tabBtn(String label, int idx) {
-    final selected = tab == idx;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => setState(() => tab = idx),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            color: selected
-                ? Theme.of(context).colorScheme.primary.withOpacity(0.18)
-                : Colors.transparent,
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-              color: selected
-                  ? Theme.of(context).colorScheme.primary
-                  : Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -518,7 +482,7 @@ class _ReceivableTabState extends State<_ReceivableTab> {
               ),
               Text(
                 '点击${showSummary ? '收起' : '查看'}各客户未结余额',
-                style: const TextStyle(fontSize: 11, color: Colors.grey),
+                style: const TextStyle(fontSize: 11, color: iosGray),
               ),
               if (showSummary) ...[
                 const SizedBox(height: 8),
@@ -536,9 +500,7 @@ class _ReceivableTabState extends State<_ReceivableTab> {
                           '含税${fmtMoney(c.taxableTotal)} 未结${fmtMoney(c.unreceived)}',
                           style: TextStyle(
                             fontSize: 12,
-                            color: c.unreceived > 0
-                                ? warningOrange
-                                : Colors.grey,
+                            color: c.unreceived > 0 ? warningOrange : iosGray,
                           ),
                         ),
                       ],
@@ -725,7 +687,7 @@ Future<void> _openReceivableForm(BuildContext context, AppState s) async {
                 padding: EdgeInsets.only(bottom: 6),
                 child: Text(
                   '到期日 = 开票日期 + 账期天数（可手动修改）',
-                  style: TextStyle(fontSize: 11, color: Colors.grey),
+                  style: TextStyle(fontSize: 11, color: iosGray),
                 ),
               ),
             ],
@@ -803,7 +765,7 @@ class _PayrollTabState extends State<_PayrollTab> {
                     ),
                     const Text(
                       '标题中的月份可自行填写，按月份查询历史。',
-                      style: TextStyle(fontSize: 11, color: Colors.grey),
+                      style: TextStyle(fontSize: 11, color: iosGray),
                     ),
                   ],
                 ),
@@ -847,7 +809,7 @@ class _PayrollTabState extends State<_PayrollTab> {
                                   '归属月份 ${sh.monthKey}',
                                   style: const TextStyle(
                                     fontSize: 12,
-                                    color: Colors.grey,
+                                    color: iosGray,
                                   ),
                                 ),
                               ],
@@ -941,7 +903,7 @@ Future<void> _openSheetForm(
               alignment: Alignment.centerLeft,
               child: Text(
                 '可按归属月份查询历史工资表；标题文字可随意填写。',
-                style: TextStyle(fontSize: 11, color: Colors.grey),
+                style: TextStyle(fontSize: 11, color: iosGray),
               ),
             ),
           ],
@@ -993,7 +955,7 @@ Future<void> _openSheetDetail(
                     padding: EdgeInsets.symmetric(vertical: 8),
                     child: Text(
                       '暂无工资行，点下方添加。',
-                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                      style: TextStyle(fontSize: 12, color: iosGray),
                     ),
                   ),
                 for (final it in items)
@@ -1028,7 +990,7 @@ Future<void> _openSheetDetail(
                                     it.note,
                                     style: const TextStyle(
                                       fontSize: 11,
-                                      color: Colors.grey,
+                                      color: iosGray,
                                     ),
                                   ),
                               ],

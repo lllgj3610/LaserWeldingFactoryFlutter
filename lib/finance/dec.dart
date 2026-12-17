@@ -41,7 +41,8 @@ class Dec implements Comparable<Dec> {
       frac = s.substring(dot + 1);
     }
     if (intPart.isEmpty) intPart = '0';
-    if (!RegExp(r'^\d*$').hasMatch(intPart) || !RegExp(r'^\d*$').hasMatch(frac)) return null;
+    if (!RegExp(r'^\d*$').hasMatch(intPart) || !RegExp(r'^\d*$').hasMatch(frac))
+      return null;
     frac = frac.padRight(8, '0').substring(0, 8);
     final n = BigInt.parse(intPart + frac);
     return Dec._(neg ? -n : n);

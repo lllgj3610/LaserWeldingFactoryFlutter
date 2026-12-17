@@ -24,8 +24,17 @@ class _DeviceScreenState extends State<DeviceScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('激光焊接设备（${s.devices.length}）', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-              GlassButton(text: '＋ 新增设备', onTap: () => _openDeviceForm(context, s, null)),
+              Text(
+                '激光焊接设备（${s.devices.length}）',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
+              GlassButton(
+                text: '＋ 新增设备',
+                onTap: () => _openDeviceForm(context, s, null),
+              ),
             ],
           ),
         ),
@@ -39,7 +48,10 @@ class _DeviceScreenState extends State<DeviceScreen> {
                   itemBuilder: (context, i) {
                     final d = s.devices[i];
                     return GlassCard(
-                      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
                       padding: const EdgeInsets.all(12),
                       onTap: () => _openDeviceForm(context, s, d),
                       child: Column(
@@ -48,17 +60,30 @@ class _DeviceScreenState extends State<DeviceScreen> {
                           Row(
                             children: [
                               Expanded(
-                                child: Text('${d.code} ${d.name}'.trim(),
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                                child: Text(
+                                  '${d.code} ${d.name}'.trim(),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                  ),
+                                ),
                               ),
-                              GlassIconButton(icon: Icons.delete_outline, size: 32, color: lossRed, onTap: () => s.deleteDevice(d)),
+                              GlassIconButton(
+                                icon: Icons.delete_outline,
+                                size: 32,
+                                color: lossRed,
+                                onTap: () => s.deleteDevice(d),
+                              ),
                             ],
                           ),
                           Text(
                             '购买${fmtDate(d.purchaseDate)}　原值${fmtMoney(d.originalValue)}　折旧${d.depreciationYears}年　月折旧${fmtMoney(d.monthlyDepreciation)}',
                             style: const TextStyle(fontSize: 12),
                           ),
-                          Text('状态：${d.status}', style: const TextStyle(fontSize: 12)),
+                          Text(
+                            '状态：${d.status}',
+                            style: const TextStyle(fontSize: 12),
+                          ),
                         ],
                       ),
                     );
@@ -70,7 +95,11 @@ class _DeviceScreenState extends State<DeviceScreen> {
   }
 }
 
-Future<void> _openDeviceForm(BuildContext context, AppState s, Device? editing) async {
+Future<void> _openDeviceForm(
+  BuildContext context,
+  AppState s,
+  Device? editing,
+) async {
   String code = editing?.code ?? '';
   String name = editing?.name ?? '';
   String purchase = fmtDate(editing?.purchaseDate ?? 0);
@@ -89,27 +118,57 @@ Future<void> _openDeviceForm(BuildContext context, AppState s, Device? editing) 
             showToast('设备名称必填');
             return;
           }
-          await s.saveDevice(Device(
-            id: editing?.id ?? 0,
-            code: code,
-            name: name,
-            purchaseDate: parseDate(purchase),
-            originalValue: double.tryParse(value) ?? 0,
-            depreciationYears: int.tryParse(years) ?? 3,
-            monthlyDepreciation: double.tryParse(monthly) ?? 0,
-            status: status,
-          ));
+          await s.saveDevice(
+            Device(
+              id: editing?.id ?? 0,
+              code: code,
+              name: name,
+              purchaseDate: parseDate(purchase),
+              originalValue: double.tryParse(value) ?? 0,
+              depreciationYears: int.tryParse(years) ?? 3,
+              monthlyDepreciation: double.tryParse(monthly) ?? 0,
+              status: status,
+            ),
+          );
           if (ctx.mounted) Navigator.pop(ctx);
         },
         child: Column(
           children: [
-            AppTextField(label: '设备编号', initial: code, onChanged: (v) => setSt(() => code = v)),
-            AppTextField(label: '设备名称 *', initial: name, onChanged: (v) => setSt(() => name = v)),
-            AppTextField(label: '购买日期', initial: purchase, onChanged: (v) => setSt(() => purchase = v)),
-            NumberField(label: '设备原值', initial: value, onChanged: (v) => setSt(() => value = v)),
-            NumberField(label: '折旧年限(年)', initial: years, onChanged: (v) => setSt(() => years = v)),
-            NumberField(label: '每月折旧金额', initial: monthly, onChanged: (v) => setSt(() => monthly = v)),
-            AppTextField(label: '设备状态', initial: status, onChanged: (v) => setSt(() => status = v)),
+            AppTextField(
+              label: '设备编号',
+              initial: code,
+              onChanged: (v) => setSt(() => code = v),
+            ),
+            AppTextField(
+              label: '设备名称 *',
+              initial: name,
+              onChanged: (v) => setSt(() => name = v),
+            ),
+            AppTextField(
+              label: '购买日期',
+              initial: purchase,
+              onChanged: (v) => setSt(() => purchase = v),
+            ),
+            NumberField(
+              label: '设备原值',
+              initial: value,
+              onChanged: (v) => setSt(() => value = v),
+            ),
+            NumberField(
+              label: '折旧年限(年)',
+              initial: years,
+              onChanged: (v) => setSt(() => years = v),
+            ),
+            NumberField(
+              label: '每月折旧金额',
+              initial: monthly,
+              onChanged: (v) => setSt(() => monthly = v),
+            ),
+            AppTextField(
+              label: '设备状态',
+              initial: status,
+              onChanged: (v) => setSt(() => status = v),
+            ),
           ],
         ),
       ),

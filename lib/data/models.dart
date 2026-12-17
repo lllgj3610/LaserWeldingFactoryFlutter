@@ -19,7 +19,8 @@ double _d(dynamic v, [double fallback = 0]) {
 
 int? _ni(dynamic v) => v == null ? null : _i(v);
 double? _nd(dynamic v) => v == null ? null : _d(v);
-String _s(dynamic v, [String fallback = '']) => v == null ? fallback : v.toString();
+String _s(dynamic v, [String fallback = '']) =>
+    v == null ? fallback : v.toString();
 
 bool _b(dynamic v, [bool fallback = true]) {
   if (v == null) return fallback;
@@ -58,34 +59,36 @@ class Customer {
   }) : createdAt = createdAt ?? DateTime.now().millisecondsSinceEpoch;
 
   factory Customer.fromMap(Map<String, dynamic> m) => Customer(
-        id: _i(m['id']),
-        code: _s(m['code']),
-        name: _s(m['name']),
-        contact: _s(m['contact']),
-        phone: _s(m['phone']),
-        address: _s(m['address']),
-        status: _s(m['status'], '合作中'),
-        paymentTermsDays: _i(m['paymentTermsDays'], 30),
-        invoiceRequirement: _s(m['invoiceRequirement']),
-        vatRate: _d(m['vatRate'], 0.13),
-        note: _s(m['note']),
-        createdAt: _i(m['createdAt']) == 0 ? DateTime.now().millisecondsSinceEpoch : _i(m['createdAt']),
-      );
+    id: _i(m['id']),
+    code: _s(m['code']),
+    name: _s(m['name']),
+    contact: _s(m['contact']),
+    phone: _s(m['phone']),
+    address: _s(m['address']),
+    status: _s(m['status'], '合作中'),
+    paymentTermsDays: _i(m['paymentTermsDays'], 30),
+    invoiceRequirement: _s(m['invoiceRequirement']),
+    vatRate: _d(m['vatRate'], 0.13),
+    note: _s(m['note']),
+    createdAt: _i(m['createdAt']) == 0
+        ? DateTime.now().millisecondsSinceEpoch
+        : _i(m['createdAt']),
+  );
 
   Map<String, dynamic> toMap() => {
-        'id': id == 0 ? null : id,
-        'code': code,
-        'name': name,
-        'contact': contact,
-        'phone': phone,
-        'address': address,
-        'status': status,
-        'paymentTermsDays': paymentTermsDays,
-        'invoiceRequirement': invoiceRequirement,
-        'vatRate': vatRate,
-        'note': note,
-        'createdAt': createdAt,
-      };
+    'id': id == 0 ? null : id,
+    'code': code,
+    'name': name,
+    'contact': contact,
+    'phone': phone,
+    'address': address,
+    'status': status,
+    'paymentTermsDays': paymentTermsDays,
+    'invoiceRequirement': invoiceRequirement,
+    'vatRate': vatRate,
+    'note': note,
+    'createdAt': createdAt,
+  };
 }
 
 class Order {
@@ -150,66 +153,68 @@ class Order {
   }) : createdAt = createdAt ?? DateTime.now().millisecondsSinceEpoch;
 
   factory Order.fromMap(Map<String, dynamic> m) => Order(
-        id: _i(m['id']),
-        orderNo: _s(m['orderNo']),
-        customerId: _i(m['customerId']),
-        productName: _s(m['productName']),
-        productModel: _s(m['productModel']),
-        unitPrice: _d(m['unitPrice']),
-        priceIncludesVat: _b(m['priceIncludesVat'], true),
-        vatRate: _d(m['vatRate'], 0.13),
-        quantity: _i(m['quantity']),
-        completedQuantity: _i(m['completedQuantity']),
-        orderDate: _i(m['orderDate']),
-        deliveryDate: _i(m['deliveryDate']),
-        status: _s(m['status'], '待生产'),
-        note: _s(m['note']),
-        workerCount: _ni(m['workerCount']),
-        hourlyWage: _nd(m['hourlyWage']),
-        workHours: _nd(m['workHours']),
-        consumables: _nd(m['consumables']),
-        depreciation: _nd(m['depreciation']),
-        discountRate: _nd(m['discountRate']),
-        discountBase: _s(m['discountBase'], 'UNTAXED_REVENUE'),
-        managementFee: _nd(m['managementFee']),
-        rent: _nd(m['rent']),
-        utilities: _nd(m['utilities']),
-        repair: _nd(m['repair']),
-        otherExpense: _nd(m['otherExpense']),
-        incomeTaxRate: _nd(m['incomeTaxRate']),
-        createdAt: _i(m['createdAt']) == 0 ? DateTime.now().millisecondsSinceEpoch : _i(m['createdAt']),
-      );
+    id: _i(m['id']),
+    orderNo: _s(m['orderNo']),
+    customerId: _i(m['customerId']),
+    productName: _s(m['productName']),
+    productModel: _s(m['productModel']),
+    unitPrice: _d(m['unitPrice']),
+    priceIncludesVat: _b(m['priceIncludesVat'], true),
+    vatRate: _d(m['vatRate'], 0.13),
+    quantity: _i(m['quantity']),
+    completedQuantity: _i(m['completedQuantity']),
+    orderDate: _i(m['orderDate']),
+    deliveryDate: _i(m['deliveryDate']),
+    status: _s(m['status'], '待生产'),
+    note: _s(m['note']),
+    workerCount: _ni(m['workerCount']),
+    hourlyWage: _nd(m['hourlyWage']),
+    workHours: _nd(m['workHours']),
+    consumables: _nd(m['consumables']),
+    depreciation: _nd(m['depreciation']),
+    discountRate: _nd(m['discountRate']),
+    discountBase: _s(m['discountBase'], 'UNTAXED_REVENUE'),
+    managementFee: _nd(m['managementFee']),
+    rent: _nd(m['rent']),
+    utilities: _nd(m['utilities']),
+    repair: _nd(m['repair']),
+    otherExpense: _nd(m['otherExpense']),
+    incomeTaxRate: _nd(m['incomeTaxRate']),
+    createdAt: _i(m['createdAt']) == 0
+        ? DateTime.now().millisecondsSinceEpoch
+        : _i(m['createdAt']),
+  );
 
   Map<String, dynamic> toMap() => {
-        'id': id == 0 ? null : id,
-        'orderNo': orderNo,
-        'customerId': customerId,
-        'productName': productName,
-        'productModel': productModel,
-        'unitPrice': unitPrice,
-        'priceIncludesVat': priceIncludesVat ? 1 : 0,
-        'vatRate': vatRate,
-        'quantity': quantity,
-        'completedQuantity': completedQuantity,
-        'orderDate': orderDate,
-        'deliveryDate': deliveryDate,
-        'status': status,
-        'note': note,
-        'workerCount': workerCount,
-        'hourlyWage': hourlyWage,
-        'workHours': workHours,
-        'consumables': consumables,
-        'depreciation': depreciation,
-        'discountRate': discountRate,
-        'discountBase': discountBase,
-        'managementFee': managementFee,
-        'rent': rent,
-        'utilities': utilities,
-        'repair': repair,
-        'otherExpense': otherExpense,
-        'incomeTaxRate': incomeTaxRate,
-        'createdAt': createdAt,
-      };
+    'id': id == 0 ? null : id,
+    'orderNo': orderNo,
+    'customerId': customerId,
+    'productName': productName,
+    'productModel': productModel,
+    'unitPrice': unitPrice,
+    'priceIncludesVat': priceIncludesVat ? 1 : 0,
+    'vatRate': vatRate,
+    'quantity': quantity,
+    'completedQuantity': completedQuantity,
+    'orderDate': orderDate,
+    'deliveryDate': deliveryDate,
+    'status': status,
+    'note': note,
+    'workerCount': workerCount,
+    'hourlyWage': hourlyWage,
+    'workHours': workHours,
+    'consumables': consumables,
+    'depreciation': depreciation,
+    'discountRate': discountRate,
+    'discountBase': discountBase,
+    'managementFee': managementFee,
+    'rent': rent,
+    'utilities': utilities,
+    'repair': repair,
+    'otherExpense': otherExpense,
+    'incomeTaxRate': incomeTaxRate,
+    'createdAt': createdAt,
+  };
 }
 
 class Device {
@@ -234,26 +239,26 @@ class Device {
   });
 
   factory Device.fromMap(Map<String, dynamic> m) => Device(
-        id: _i(m['id']),
-        code: _s(m['code']),
-        name: _s(m['name']),
-        purchaseDate: _i(m['purchaseDate']),
-        originalValue: _d(m['originalValue']),
-        depreciationYears: _i(m['depreciationYears'], 3),
-        monthlyDepreciation: _d(m['monthlyDepreciation']),
-        status: _s(m['status'], '正常'),
-      );
+    id: _i(m['id']),
+    code: _s(m['code']),
+    name: _s(m['name']),
+    purchaseDate: _i(m['purchaseDate']),
+    originalValue: _d(m['originalValue']),
+    depreciationYears: _i(m['depreciationYears'], 3),
+    monthlyDepreciation: _d(m['monthlyDepreciation']),
+    status: _s(m['status'], '正常'),
+  );
 
   Map<String, dynamic> toMap() => {
-        'id': id == 0 ? null : id,
-        'code': code,
-        'name': name,
-        'purchaseDate': purchaseDate,
-        'originalValue': originalValue,
-        'depreciationYears': depreciationYears,
-        'monthlyDepreciation': monthlyDepreciation,
-        'status': status,
-      };
+    'id': id == 0 ? null : id,
+    'code': code,
+    'name': name,
+    'purchaseDate': purchaseDate,
+    'originalValue': originalValue,
+    'depreciationYears': depreciationYears,
+    'monthlyDepreciation': monthlyDepreciation,
+    'status': status,
+  };
 }
 
 class Employee {
@@ -280,28 +285,28 @@ class Employee {
   });
 
   factory Employee.fromMap(Map<String, dynamic> m) => Employee(
-        id: _i(m['id']),
-        name: _s(m['name']),
-        position: _s(m['position']),
-        wageType: _s(m['wageType'], 'HOURLY'),
-        hourlyWage: _d(m['hourlyWage']),
-        fixedMonthlyWage: _d(m['fixedMonthlyWage']),
-        pieceRate: _d(m['pieceRate']),
-        hireDate: _i(m['hireDate']),
-        status: _s(m['status'], '在职'),
-      );
+    id: _i(m['id']),
+    name: _s(m['name']),
+    position: _s(m['position']),
+    wageType: _s(m['wageType'], 'HOURLY'),
+    hourlyWage: _d(m['hourlyWage']),
+    fixedMonthlyWage: _d(m['fixedMonthlyWage']),
+    pieceRate: _d(m['pieceRate']),
+    hireDate: _i(m['hireDate']),
+    status: _s(m['status'], '在职'),
+  );
 
   Map<String, dynamic> toMap() => {
-        'id': id == 0 ? null : id,
-        'name': name,
-        'position': position,
-        'wageType': wageType,
-        'hourlyWage': hourlyWage,
-        'fixedMonthlyWage': fixedMonthlyWage,
-        'pieceRate': pieceRate,
-        'hireDate': hireDate,
-        'status': status,
-      };
+    'id': id == 0 ? null : id,
+    'name': name,
+    'position': position,
+    'wageType': wageType,
+    'hourlyWage': hourlyWage,
+    'fixedMonthlyWage': fixedMonthlyWage,
+    'pieceRate': pieceRate,
+    'hireDate': hireDate,
+    'status': status,
+  };
 }
 
 class WageRecord {
@@ -328,28 +333,28 @@ class WageRecord {
   });
 
   factory WageRecord.fromMap(Map<String, dynamic> m) => WageRecord(
-        id: _i(m['id']),
-        date: _i(m['date']),
-        employeeId: _i(m['employeeId']),
-        workHours: _d(m['workHours']),
-        overtimeHours: _d(m['overtimeHours']),
-        wageRate: _d(m['wageRate']),
-        amount: _d(m['amount']),
-        pieceQty: _i(m['pieceQty']),
-        note: _s(m['note']),
-      );
+    id: _i(m['id']),
+    date: _i(m['date']),
+    employeeId: _i(m['employeeId']),
+    workHours: _d(m['workHours']),
+    overtimeHours: _d(m['overtimeHours']),
+    wageRate: _d(m['wageRate']),
+    amount: _d(m['amount']),
+    pieceQty: _i(m['pieceQty']),
+    note: _s(m['note']),
+  );
 
   Map<String, dynamic> toMap() => {
-        'id': id == 0 ? null : id,
-        'date': date,
-        'employeeId': employeeId,
-        'workHours': workHours,
-        'overtimeHours': overtimeHours,
-        'wageRate': wageRate,
-        'amount': amount,
-        'pieceQty': pieceQty,
-        'note': note,
-      };
+    'id': id == 0 ? null : id,
+    'date': date,
+    'employeeId': employeeId,
+    'workHours': workHours,
+    'overtimeHours': overtimeHours,
+    'wageRate': wageRate,
+    'amount': amount,
+    'pieceQty': pieceQty,
+    'note': note,
+  };
 }
 
 class IncomeRecord {
@@ -374,26 +379,26 @@ class IncomeRecord {
   });
 
   factory IncomeRecord.fromMap(Map<String, dynamic> m) => IncomeRecord(
-        id: _i(m['id']),
-        date: _i(m['date']),
-        customerId: _i(m['customerId']),
-        orderId: _i(m['orderId']),
-        taxedAmount: _d(m['taxedAmount']),
-        untaxedAmount: _d(m['untaxedAmount']),
-        vatRate: _d(m['vatRate'], 0.13),
-        note: _s(m['note']),
-      );
+    id: _i(m['id']),
+    date: _i(m['date']),
+    customerId: _i(m['customerId']),
+    orderId: _i(m['orderId']),
+    taxedAmount: _d(m['taxedAmount']),
+    untaxedAmount: _d(m['untaxedAmount']),
+    vatRate: _d(m['vatRate'], 0.13),
+    note: _s(m['note']),
+  );
 
   Map<String, dynamic> toMap() => {
-        'id': id == 0 ? null : id,
-        'date': date,
-        'customerId': customerId,
-        'orderId': orderId,
-        'taxedAmount': taxedAmount,
-        'untaxedAmount': untaxedAmount,
-        'vatRate': vatRate,
-        'note': note,
-      };
+    'id': id == 0 ? null : id,
+    'date': date,
+    'customerId': customerId,
+    'orderId': orderId,
+    'taxedAmount': taxedAmount,
+    'untaxedAmount': untaxedAmount,
+    'vatRate': vatRate,
+    'note': note,
+  };
 }
 
 class ExpenseRecord {
@@ -414,22 +419,22 @@ class ExpenseRecord {
   });
 
   factory ExpenseRecord.fromMap(Map<String, dynamic> m) => ExpenseRecord(
-        id: _i(m['id']),
-        date: _i(m['date']),
-        category: _s(m['category']),
-        amount: _d(m['amount']),
-        orderId: _i(m['orderId']),
-        note: _s(m['note']),
-      );
+    id: _i(m['id']),
+    date: _i(m['date']),
+    category: _s(m['category']),
+    amount: _d(m['amount']),
+    orderId: _i(m['orderId']),
+    note: _s(m['note']),
+  );
 
   Map<String, dynamic> toMap() => {
-        'id': id == 0 ? null : id,
-        'date': date,
-        'category': category,
-        'amount': amount,
-        'orderId': orderId,
-        'note': note,
-      };
+    'id': id == 0 ? null : id,
+    'date': date,
+    'category': category,
+    'amount': amount,
+    'orderId': orderId,
+    'note': note,
+  };
 }
 
 class Receivable {
@@ -460,32 +465,32 @@ class Receivable {
   });
 
   factory Receivable.fromMap(Map<String, dynamic> m) => Receivable(
-        id: _i(m['id']),
-        customerId: _i(m['customerId']),
-        orderId: _i(m['orderId']),
-        reconcileDate: _i(m['reconcileDate']),
-        amount: _d(m['amount']),
-        receivedAmount: _d(m['receivedAmount']),
-        dueDate: _i(m['dueDate']),
-        receivedDate: _i(m['receivedDate']),
-        invoiceDate: _i(m['invoiceDate']),
-        paymentTermsDays: _i(m['paymentTermsDays']),
-        note: _s(m['note']),
-      );
+    id: _i(m['id']),
+    customerId: _i(m['customerId']),
+    orderId: _i(m['orderId']),
+    reconcileDate: _i(m['reconcileDate']),
+    amount: _d(m['amount']),
+    receivedAmount: _d(m['receivedAmount']),
+    dueDate: _i(m['dueDate']),
+    receivedDate: _i(m['receivedDate']),
+    invoiceDate: _i(m['invoiceDate']),
+    paymentTermsDays: _i(m['paymentTermsDays']),
+    note: _s(m['note']),
+  );
 
   Map<String, dynamic> toMap() => {
-        'id': id == 0 ? null : id,
-        'customerId': customerId,
-        'orderId': orderId,
-        'reconcileDate': reconcileDate,
-        'amount': amount,
-        'receivedAmount': receivedAmount,
-        'dueDate': dueDate,
-        'receivedDate': receivedDate,
-        'invoiceDate': invoiceDate,
-        'paymentTermsDays': paymentTermsDays,
-        'note': note,
-      };
+    'id': id == 0 ? null : id,
+    'customerId': customerId,
+    'orderId': orderId,
+    'reconcileDate': reconcileDate,
+    'amount': amount,
+    'receivedAmount': receivedAmount,
+    'dueDate': dueDate,
+    'receivedDate': receivedDate,
+    'invoiceDate': invoiceDate,
+    'paymentTermsDays': paymentTermsDays,
+    'note': note,
+  };
 }
 
 class IncomingMaterial {
@@ -510,26 +515,28 @@ class IncomingMaterial {
   }) : createdAt = createdAt ?? DateTime.now().millisecondsSinceEpoch;
 
   factory IncomingMaterial.fromMap(Map<String, dynamic> m) => IncomingMaterial(
-        id: _i(m['id']),
-        customerId: _i(m['customerId']),
-        date: _i(m['date']),
-        monthKey: _s(m['monthKey']),
-        materialNo: _s(m['materialNo']),
-        quantity: _i(m['quantity']),
-        note: _s(m['note']),
-        createdAt: _i(m['createdAt']) == 0 ? DateTime.now().millisecondsSinceEpoch : _i(m['createdAt']),
-      );
+    id: _i(m['id']),
+    customerId: _i(m['customerId']),
+    date: _i(m['date']),
+    monthKey: _s(m['monthKey']),
+    materialNo: _s(m['materialNo']),
+    quantity: _i(m['quantity']),
+    note: _s(m['note']),
+    createdAt: _i(m['createdAt']) == 0
+        ? DateTime.now().millisecondsSinceEpoch
+        : _i(m['createdAt']),
+  );
 
   Map<String, dynamic> toMap() => {
-        'id': id == 0 ? null : id,
-        'customerId': customerId,
-        'date': date,
-        'monthKey': monthKey,
-        'materialNo': materialNo,
-        'quantity': quantity,
-        'note': note,
-        'createdAt': createdAt,
-      };
+    'id': id == 0 ? null : id,
+    'customerId': customerId,
+    'date': date,
+    'monthKey': monthKey,
+    'materialNo': materialNo,
+    'quantity': quantity,
+    'note': note,
+    'createdAt': createdAt,
+  };
 }
 
 class DeliveryRecord {
@@ -554,26 +561,28 @@ class DeliveryRecord {
   }) : createdAt = createdAt ?? DateTime.now().millisecondsSinceEpoch;
 
   factory DeliveryRecord.fromMap(Map<String, dynamic> m) => DeliveryRecord(
-        id: _i(m['id']),
-        customerId: _i(m['customerId']),
-        date: _i(m['date']),
-        monthKey: _s(m['monthKey']),
-        materialNo: _s(m['materialNo']),
-        quantity: _i(m['quantity']),
-        note: _s(m['note']),
-        createdAt: _i(m['createdAt']) == 0 ? DateTime.now().millisecondsSinceEpoch : _i(m['createdAt']),
-      );
+    id: _i(m['id']),
+    customerId: _i(m['customerId']),
+    date: _i(m['date']),
+    monthKey: _s(m['monthKey']),
+    materialNo: _s(m['materialNo']),
+    quantity: _i(m['quantity']),
+    note: _s(m['note']),
+    createdAt: _i(m['createdAt']) == 0
+        ? DateTime.now().millisecondsSinceEpoch
+        : _i(m['createdAt']),
+  );
 
   Map<String, dynamic> toMap() => {
-        'id': id == 0 ? null : id,
-        'customerId': customerId,
-        'date': date,
-        'monthKey': monthKey,
-        'materialNo': materialNo,
-        'quantity': quantity,
-        'note': note,
-        'createdAt': createdAt,
-      };
+    'id': id == 0 ? null : id,
+    'customerId': customerId,
+    'date': date,
+    'monthKey': monthKey,
+    'materialNo': materialNo,
+    'quantity': quantity,
+    'note': note,
+    'createdAt': createdAt,
+  };
 }
 
 class PayrollSheet {
@@ -582,22 +591,28 @@ class PayrollSheet {
   String title;
   int createdAt;
 
-  PayrollSheet({this.id = 0, required this.monthKey, required this.title, int? createdAt})
-      : createdAt = createdAt ?? DateTime.now().millisecondsSinceEpoch;
+  PayrollSheet({
+    this.id = 0,
+    required this.monthKey,
+    required this.title,
+    int? createdAt,
+  }) : createdAt = createdAt ?? DateTime.now().millisecondsSinceEpoch;
 
   factory PayrollSheet.fromMap(Map<String, dynamic> m) => PayrollSheet(
-        id: _i(m['id']),
-        monthKey: _s(m['monthKey']),
-        title: _s(m['title']),
-        createdAt: _i(m['createdAt']) == 0 ? DateTime.now().millisecondsSinceEpoch : _i(m['createdAt']),
-      );
+    id: _i(m['id']),
+    monthKey: _s(m['monthKey']),
+    title: _s(m['title']),
+    createdAt: _i(m['createdAt']) == 0
+        ? DateTime.now().millisecondsSinceEpoch
+        : _i(m['createdAt']),
+  );
 
   Map<String, dynamic> toMap() => {
-        'id': id == 0 ? null : id,
-        'monthKey': monthKey,
-        'title': title,
-        'createdAt': createdAt,
-      };
+    'id': id == 0 ? null : id,
+    'monthKey': monthKey,
+    'title': title,
+    'createdAt': createdAt,
+  };
 }
 
 class PayrollItem {
@@ -607,23 +622,29 @@ class PayrollItem {
   double amount;
   String note;
 
-  PayrollItem({this.id = 0, required this.sheetId, required this.name, this.amount = 0, this.note = ''});
+  PayrollItem({
+    this.id = 0,
+    required this.sheetId,
+    required this.name,
+    this.amount = 0,
+    this.note = '',
+  });
 
   factory PayrollItem.fromMap(Map<String, dynamic> m) => PayrollItem(
-        id: _i(m['id']),
-        sheetId: _i(m['sheetId']),
-        name: _s(m['name']),
-        amount: _d(m['amount']),
-        note: _s(m['note']),
-      );
+    id: _i(m['id']),
+    sheetId: _i(m['sheetId']),
+    name: _s(m['name']),
+    amount: _d(m['amount']),
+    note: _s(m['note']),
+  );
 
   Map<String, dynamic> toMap() => {
-        'id': id == 0 ? null : id,
-        'sheetId': sheetId,
-        'name': name,
-        'amount': amount,
-        'note': note,
-      };
+    'id': id == 0 ? null : id,
+    'sheetId': sheetId,
+    'name': name,
+    'amount': amount,
+    'note': note,
+  };
 }
 
 class QuotePlan {
@@ -633,24 +654,31 @@ class QuotePlan {
   String inputJson;
   String summary;
 
-  QuotePlan({this.id = 0, required this.name, int? createdAt, this.inputJson = '', this.summary = ''})
-      : createdAt = createdAt ?? DateTime.now().millisecondsSinceEpoch;
+  QuotePlan({
+    this.id = 0,
+    required this.name,
+    int? createdAt,
+    this.inputJson = '',
+    this.summary = '',
+  }) : createdAt = createdAt ?? DateTime.now().millisecondsSinceEpoch;
 
   factory QuotePlan.fromMap(Map<String, dynamic> m) => QuotePlan(
-        id: _i(m['id']),
-        name: _s(m['name']),
-        createdAt: _i(m['createdAt']) == 0 ? DateTime.now().millisecondsSinceEpoch : _i(m['createdAt']),
-        inputJson: _s(m['inputJson']),
-        summary: _s(m['summary']),
-      );
+    id: _i(m['id']),
+    name: _s(m['name']),
+    createdAt: _i(m['createdAt']) == 0
+        ? DateTime.now().millisecondsSinceEpoch
+        : _i(m['createdAt']),
+    inputJson: _s(m['inputJson']),
+    summary: _s(m['summary']),
+  );
 
   Map<String, dynamic> toMap() => {
-        'id': id == 0 ? null : id,
-        'name': name,
-        'createdAt': createdAt,
-        'inputJson': inputJson,
-        'summary': summary,
-      };
+    'id': id == 0 ? null : id,
+    'name': name,
+    'createdAt': createdAt,
+    'inputJson': inputJson,
+    'summary': summary,
+  };
 }
 
 class Setting {
@@ -659,7 +687,8 @@ class Setting {
 
   Setting({required this.key, required this.value});
 
-  factory Setting.fromMap(Map<String, dynamic> m) => Setting(key: _s(m['key']), value: _s(m['value']));
+  factory Setting.fromMap(Map<String, dynamic> m) =>
+      Setting(key: _s(m['key']), value: _s(m['value']));
 
   Map<String, dynamic> toMap() => {'key': key, 'value': value};
 }

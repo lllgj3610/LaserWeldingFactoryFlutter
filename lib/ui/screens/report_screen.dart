@@ -89,7 +89,7 @@ class ReportScreen extends StatelessWidget {
           GlassCard(
             padding: const EdgeInsets.all(12),
             radius: 18,
-            tint: warningOrange.withOpacity(0.12),
+            tint: warningOrange.withValues(alpha: 0.12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

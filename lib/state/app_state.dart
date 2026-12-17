@@ -10,17 +10,20 @@ import '../finance/dec.dart';
 import '../finance/finance_engine.dart';
 
 /// 全局 SnackBar 入口：任何位置都可调用 [showToast]。
-final GlobalKey<ScaffoldMessengerState> messengerKey = GlobalKey<ScaffoldMessengerState>();
+final GlobalKey<ScaffoldMessengerState> messengerKey =
+    GlobalKey<ScaffoldMessengerState>();
 
 void showToast(String msg) {
   final m = messengerKey.currentState;
   if (m == null) return;
   m.hideCurrentSnackBar();
-  m.showSnackBar(SnackBar(
-    content: Text(msg),
-    behavior: SnackBarBehavior.floating,
-    duration: const Duration(seconds: 2),
-  ));
+  m.showSnackBar(
+    SnackBar(
+      content: Text(msg),
+      behavior: SnackBarBehavior.floating,
+      duration: const Duration(seconds: 2),
+    ),
+  );
 }
 
 class Summary {
@@ -126,7 +129,10 @@ class AppState extends ChangeNotifier {
         .where((e) => e.category == '耗材' || e.category == '折旧')
         .fold<double>(0, (s, e) => s + e.amount);
     final operating = exp
-        .where((e) => e.category != '耗材' && e.category != '折旧' && e.category != '所得税')
+        .where(
+          (e) =>
+              e.category != '耗材' && e.category != '折旧' && e.category != '所得税',
+        )
         .fold<double>(0, (s, e) => s + e.amount);
     final incomeTax = exp
         .where((e) => e.category == '所得税')
@@ -138,9 +144,15 @@ class AppState extends ChangeNotifier {
     final margin = untaxed > 0 ? gross / untaxed * 100 : 0.0;
     final netMargin = untaxed > 0 ? net / untaxed * 100 : 0.0;
     final now = DateTime.now().millisecondsSinceEpoch;
-    final unpaid = receivables.fold<double>(0, (s, r) => s + r.amount - r.receivedAmount);
+    final unpaid = receivables.fold<double>(
+      0,
+      (s, r) => s + r.amount - r.receivedAmount,
+    );
     final overdue = receivables
-        .where((r) => r.dueDate > 0 && r.dueDate < now && r.receivedAmount < r.amount)
+        .where(
+          (r) =>
+              r.dueDate > 0 && r.dueDate < now && r.receivedAmount < r.amount,
+        )
         .fold<double>(0, (s, r) => s + r.amount - r.receivedAmount);
     return Summary(
       incomeTaxed: taxed,
@@ -165,37 +177,67 @@ class AppState extends ChangeNotifier {
     showToast(done);
   }
 
-  Future<void> saveCustomer(Customer c) => _save('客户已保存', () => repo.saveCustomer(c).then((_) {}));
-  Future<void> deleteCustomer(Customer c) => _save('客户已删除', () => repo.deleteCustomer(c));
-  Future<void> saveOrder(Order o) => _save('订单已保存', () => repo.saveOrder(o).then((_) {}));
-  Future<void> deleteOrder(Order o) => _save('订单已删除', () => repo.deleteOrder(o));
-  Future<void> saveDevice(Device d) => _save('设备已保存', () => repo.saveDevice(d).then((_) {}));
-  Future<void> deleteDevice(Device d) => _save('设备已删除', () => repo.deleteDevice(d));
-  Future<void> saveEmployee(Employee e) => _save('员工已保存', () => repo.saveEmployee(e).then((_) {}));
-  Future<void> deleteEmployee(Employee e) => _save('员工已删除', () => repo.deleteEmployee(e));
-  Future<void> saveWage(WageRecord w) => _save('工资记录已保存', () => repo.saveWage(w).then((_) {}));
-  Future<void> deleteWage(WageRecord w) => _save('工资记录已删除', () => repo.deleteWage(w));
-  Future<void> saveIncome(IncomeRecord i) => _save('收入记录已保存', () => repo.saveIncome(i).then((_) {}));
-  Future<void> deleteIncome(IncomeRecord i) => _save('收入记录已删除', () => repo.deleteIncome(i));
-  Future<void> saveExpense(ExpenseRecord e) => _save('支出记录已保存', () => repo.saveExpense(e).then((_) {}));
-  Future<void> deleteExpense(ExpenseRecord e) => _save('支出记录已删除', () => repo.deleteExpense(e));
-  Future<void> saveReceivable(Receivable r) => _save('应收记录已保存', () => repo.saveReceivable(r).then((_) {}));
-  Future<void> deleteReceivable(Receivable r) => _save('应收记录已删除', () => repo.deleteReceivable(r));
-  Future<void> saveIncoming(IncomingMaterial i) => _save('来料记录已保存', () => repo.saveIncoming(i).then((_) {}));
-  Future<void> deleteIncoming(IncomingMaterial i) => _save('来料记录已删除', () => repo.deleteIncoming(i));
-  Future<void> saveDelivery(DeliveryRecord d) => _save('送货记录已保存', () => repo.saveDelivery(d).then((_) {}));
-  Future<void> deleteDelivery(DeliveryRecord d) => _save('送货记录已删除', () => repo.deleteDelivery(d));
-  Future<void> savePayrollSheet(PayrollSheet s) => _save('工资表已保存', () => repo.savePayrollSheet(s).then((_) {}));
-  Future<void> deletePayrollSheet(PayrollSheet s) => _save('工资表已删除', () => repo.deletePayrollSheet(s));
-  Future<void> savePayrollItem(PayrollItem i) => _save('工资行已保存', () => repo.savePayrollItem(i).then((_) {}));
-  Future<void> deletePayrollItem(PayrollItem i) => _save('工资行已删除', () => repo.deletePayrollItem(i));
-  Future<void> saveQuote(QuotePlan q) => _save('报价方案已保存', () => repo.saveQuote(q).then((_) {}));
-  Future<void> deleteQuote(QuotePlan q) => _save('报价方案已删除', () => repo.deleteQuote(q));
+  Future<void> saveCustomer(Customer c) =>
+      _save('客户已保存', () => repo.saveCustomer(c).then((_) {}));
+  Future<void> deleteCustomer(Customer c) =>
+      _save('客户已删除', () => repo.deleteCustomer(c));
+  Future<void> saveOrder(Order o) =>
+      _save('订单已保存', () => repo.saveOrder(o).then((_) {}));
+  Future<void> deleteOrder(Order o) =>
+      _save('订单已删除', () => repo.deleteOrder(o));
+  Future<void> saveDevice(Device d) =>
+      _save('设备已保存', () => repo.saveDevice(d).then((_) {}));
+  Future<void> deleteDevice(Device d) =>
+      _save('设备已删除', () => repo.deleteDevice(d));
+  Future<void> saveEmployee(Employee e) =>
+      _save('员工已保存', () => repo.saveEmployee(e).then((_) {}));
+  Future<void> deleteEmployee(Employee e) =>
+      _save('员工已删除', () => repo.deleteEmployee(e));
+  Future<void> saveWage(WageRecord w) =>
+      _save('工资记录已保存', () => repo.saveWage(w).then((_) {}));
+  Future<void> deleteWage(WageRecord w) =>
+      _save('工资记录已删除', () => repo.deleteWage(w));
+  Future<void> saveIncome(IncomeRecord i) =>
+      _save('收入记录已保存', () => repo.saveIncome(i).then((_) {}));
+  Future<void> deleteIncome(IncomeRecord i) =>
+      _save('收入记录已删除', () => repo.deleteIncome(i));
+  Future<void> saveExpense(ExpenseRecord e) =>
+      _save('支出记录已保存', () => repo.saveExpense(e).then((_) {}));
+  Future<void> deleteExpense(ExpenseRecord e) =>
+      _save('支出记录已删除', () => repo.deleteExpense(e));
+  Future<void> saveReceivable(Receivable r) =>
+      _save('应收记录已保存', () => repo.saveReceivable(r).then((_) {}));
+  Future<void> deleteReceivable(Receivable r) =>
+      _save('应收记录已删除', () => repo.deleteReceivable(r));
+  Future<void> saveIncoming(IncomingMaterial i) =>
+      _save('来料记录已保存', () => repo.saveIncoming(i).then((_) {}));
+  Future<void> deleteIncoming(IncomingMaterial i) =>
+      _save('来料记录已删除', () => repo.deleteIncoming(i));
+  Future<void> saveDelivery(DeliveryRecord d) =>
+      _save('送货记录已保存', () => repo.saveDelivery(d).then((_) {}));
+  Future<void> deleteDelivery(DeliveryRecord d) =>
+      _save('送货记录已删除', () => repo.deleteDelivery(d));
+  Future<void> savePayrollSheet(PayrollSheet s) =>
+      _save('工资表已保存', () => repo.savePayrollSheet(s).then((_) {}));
+  Future<void> deletePayrollSheet(PayrollSheet s) =>
+      _save('工资表已删除', () => repo.deletePayrollSheet(s));
+  Future<void> savePayrollItem(PayrollItem i) =>
+      _save('工资行已保存', () => repo.savePayrollItem(i).then((_) {}));
+  Future<void> deletePayrollItem(PayrollItem i) =>
+      _save('工资行已删除', () => repo.deletePayrollItem(i));
+  Future<void> saveQuote(QuotePlan q) =>
+      _save('报价方案已保存', () => repo.saveQuote(q).then((_) {}));
+  Future<void> deleteQuote(QuotePlan q) =>
+      _save('报价方案已删除', () => repo.deleteQuote(q));
 
   Future<String> nextOrderNo() => repo.nextOrderNo();
 
   // ---------- 导出 ----------
-  Future<void> _export(String fileName, List<XlsxSheet> sheets, String okMsg) async {
+  Future<void> _export(
+    String fileName,
+    List<XlsxSheet> sheets,
+    String okMsg,
+  ) async {
     try {
       final f = await XlsxExporter.generate(fileName, sheets);
       final ok = await XlsxExporter.share(f);
@@ -207,13 +249,31 @@ class AppState extends ChangeNotifier {
 
   Future<void> exportCustomers() async {
     final rows = customers
-        .map((c) => [c.code, c.name, c.contact, c.phone, c.status, c.paymentTermsDays, c.vatRate, c.note])
+        .map(
+          (c) => [
+            c.code,
+            c.name,
+            c.contact,
+            c.phone,
+            c.status,
+            c.paymentTermsDays,
+            c.vatRate,
+            c.note,
+          ],
+        )
         .toList();
-    await _export(
-      '客户数据_${XlsxExporter.timestamp()}',
-      [XlsxSheet('客户', ['编号', '公司名称', '联系人', '电话', '状态', '账期(天)', '税率', '备注'], rows)],
-      '客户数据已导出',
-    );
+    await _export('客户数据_${XlsxExporter.timestamp()}', [
+      XlsxSheet('客户', [
+        '编号',
+        '公司名称',
+        '联系人',
+        '电话',
+        '状态',
+        '账期(天)',
+        '税率',
+        '备注',
+      ], rows),
+    ], '客户数据已导出');
   }
 
   Future<void> exportOrders() async {
@@ -221,28 +281,54 @@ class AppState extends ChangeNotifier {
     final rows = orders.map((o) {
       final p = Repository.orderProfit(o);
       return [
-        o.orderNo, cust[o.customerId]?.name ?? '', o.productName, o.productModel,
-        o.unitPrice, o.quantity, o.completedQuantity, o.status,
-        p.taxExcludedRevenue.toDouble(), p.grossProfit.toDouble(), p.netMargin.toDouble(),
+        o.orderNo,
+        cust[o.customerId]?.name ?? '',
+        o.productName,
+        o.productModel,
+        o.unitPrice,
+        o.quantity,
+        o.completedQuantity,
+        o.status,
+        p.taxExcludedRevenue.toDouble(),
+        p.grossProfit.toDouble(),
+        p.netMargin.toDouble(),
       ];
     }).toList();
-    await _export(
-      '订单数据_${XlsxExporter.timestamp()}',
-      [XlsxSheet('订单', ['订单号', '客户', '产品', '型号', '单价', '数量', '已完成', '状态', '未税收入', '毛利润', '毛利率%'], rows)],
-      '订单数据已导出',
-    );
+    await _export('订单数据_${XlsxExporter.timestamp()}', [
+      XlsxSheet('订单', [
+        '订单号',
+        '客户',
+        '产品',
+        '型号',
+        '单价',
+        '数量',
+        '已完成',
+        '状态',
+        '未税收入',
+        '毛利润',
+        '毛利率%',
+      ], rows),
+    ], '订单数据已导出');
   }
 
   Future<void> exportWages() async {
     final emp = {for (final e in employees) e.id: e};
     final rows = wages
-        .map((w) => [w.date, emp[w.employeeId]?.name ?? '', w.workHours, w.overtimeHours, w.wageRate, w.amount, w.note])
+        .map(
+          (w) => [
+            w.date,
+            emp[w.employeeId]?.name ?? '',
+            w.workHours,
+            w.overtimeHours,
+            w.wageRate,
+            w.amount,
+            w.note,
+          ],
+        )
         .toList();
-    await _export(
-      '工资记录_${XlsxExporter.timestamp()}',
-      [XlsxSheet('工资', ['日期', '员工', '工时', '加班', '单价', '工资', '备注'], rows)],
-      '工资记录已导出',
-    );
+    await _export('工资记录_${XlsxExporter.timestamp()}', [
+      XlsxSheet('工资', ['日期', '员工', '工时', '加班', '单价', '工资', '备注'], rows),
+    ], '工资记录已导出');
   }
 
   Future<void> exportPayroll() async {
@@ -251,52 +337,98 @@ class AppState extends ChangeNotifier {
       final s = sheetMap[i.sheetId];
       return [s?.title ?? '', s?.monthKey ?? '', i.name, i.amount, i.note];
     }).toList();
-    await _export(
-      '工资表_${XlsxExporter.timestamp()}',
-      [XlsxSheet('工资表', ['工资表标题', '月份', '姓名', '工资', '备注'], rows)],
-      '工资表已导出',
-    );
+    await _export('工资表_${XlsxExporter.timestamp()}', [
+      XlsxSheet('工资表', ['工资表标题', '月份', '姓名', '工资', '备注'], rows),
+    ], '工资表已导出');
   }
 
   Future<void> exportFinance() async {
     final cust = {for (final c in customers) c.id: c};
-    final incSheet = XlsxSheet('收入', ['日期', '客户', '订单ID', '含税金额', '未税金额', '税率'],
-        incomes.map((i) => [i.date, cust[i.customerId]?.name ?? '', i.orderId, i.taxedAmount, i.untaxedAmount, i.vatRate]).toList());
-    final expSheet = XlsxSheet('支出', ['日期', '类别', '金额', '订单ID', '备注'],
-        expenses.map((e) => [e.date, e.category, e.amount, e.orderId, e.note]).toList());
-    final arSheet = XlsxSheet('应收', ['客户', '订单ID', '开票日', '账期(天)', '到期日', '应收', '已收', '未收'],
-        receivables.map((r) => [cust[r.customerId]?.name ?? '', r.orderId, r.invoiceDate, r.paymentTermsDays, r.dueDate, r.amount, r.receivedAmount, r.amount - r.receivedAmount]).toList());
-    await _export('财务明细_${XlsxExporter.timestamp()}', [incSheet, expSheet, arSheet], '财务明细已导出');
+    final incSheet = XlsxSheet(
+      '收入',
+      ['日期', '客户', '订单ID', '含税金额', '未税金额', '税率'],
+      incomes
+          .map(
+            (i) => [
+              i.date,
+              cust[i.customerId]?.name ?? '',
+              i.orderId,
+              i.taxedAmount,
+              i.untaxedAmount,
+              i.vatRate,
+            ],
+          )
+          .toList(),
+    );
+    final expSheet = XlsxSheet(
+      '支出',
+      ['日期', '类别', '金额', '订单ID', '备注'],
+      expenses
+          .map((e) => [e.date, e.category, e.amount, e.orderId, e.note])
+          .toList(),
+    );
+    final arSheet = XlsxSheet(
+      '应收',
+      ['客户', '订单ID', '开票日', '账期(天)', '到期日', '应收', '已收', '未收'],
+      receivables
+          .map(
+            (r) => [
+              cust[r.customerId]?.name ?? '',
+              r.orderId,
+              r.invoiceDate,
+              r.paymentTermsDays,
+              r.dueDate,
+              r.amount,
+              r.receivedAmount,
+              r.amount - r.receivedAmount,
+            ],
+          )
+          .toList(),
+    );
+    await _export('财务明细_${XlsxExporter.timestamp()}', [
+      incSheet,
+      expSheet,
+      arSheet,
+    ], '财务明细已导出');
   }
 
   Future<void> exportMonthlyReport(int from, int to) async {
     final s = summaryFor(from, to);
     final rows = [
-      ['含税收入', s.incomeTaxed], ['未税收入', s.incomeUntaxed],
-      ['人工成本', s.laborCost], ['生产成本', s.directCost],
-      ['经营费用', s.operatingExpense], ['毛利润', s.grossProfit],
-      ['毛利率%', s.grossMargin], ['经营利润', s.operatingProfit],
-      ['估算净利润', s.netProfit], ['净利润率%', s.netMargin],
+      ['含税收入', s.incomeTaxed],
+      ['未税收入', s.incomeUntaxed],
+      ['人工成本', s.laborCost],
+      ['生产成本', s.directCost],
+      ['经营费用', s.operatingExpense],
+      ['毛利润', s.grossProfit],
+      ['毛利率%', s.grossMargin],
+      ['经营利润', s.operatingProfit],
+      ['估算净利润', s.netProfit],
+      ['净利润率%', s.netMargin],
       ['应收账款', s.receivable],
     ];
-    await _export(
-      '月度利润报表_${XlsxExporter.timestamp()}',
-      [XlsxSheet('月度报表', ['指标', '数值'], rows)],
-      '月度报表已导出',
-    );
+    await _export('月度利润报表_${XlsxExporter.timestamp()}', [
+      XlsxSheet('月度报表', ['指标', '数值'], rows),
+    ], '月度报表已导出');
   }
 
   Future<void> exportLedger() async {
     final cust = {for (final c in customers) c.id: c};
-    final rows = Repository.ledgerRows(incoming, deliveries).map((r) => [
-          r.monthKey, cust[r.customerId]?.name ?? '客户${r.customerId}',
-          r.materialNo, r.incomingQty, r.deliveryQty, r.balance,
-        ]).toList();
-    await _export(
-      '来料送货台账_${XlsxExporter.timestamp()}',
-      [XlsxSheet('台账', ['月份', '客户', '料号', '来料数', '送货数', '结存数'], rows)],
-      '台账已导出',
-    );
+    final rows = Repository.ledgerRows(incoming, deliveries)
+        .map(
+          (r) => [
+            r.monthKey,
+            cust[r.customerId]?.name ?? '客户${r.customerId}',
+            r.materialNo,
+            r.incomingQty,
+            r.deliveryQty,
+            r.balance,
+          ],
+        )
+        .toList();
+    await _export('来料送货台账_${XlsxExporter.timestamp()}', [
+      XlsxSheet('台账', ['月份', '客户', '料号', '来料数', '送货数', '结存数'], rows),
+    ], '台账已导出');
   }
 
   /// 生成备份 JSON 并调起系统分享。
@@ -319,7 +451,9 @@ class AppState extends ChangeNotifier {
         payrollItems: payrollItems,
       );
       final dir = await Directory.systemTemp.createTemp('backup');
-      final f = File('${dir.path}/factory_backup_${XlsxExporter.timestamp()}.json');
+      final f = File(
+        '${dir.path}/factory_backup_${XlsxExporter.timestamp()}.json',
+      );
       await f.writeAsString(BackupManager.encode(payload), flush: true);
       await XlsxExporter.share(f, subject: '经营数据备份');
       showToast('备份文件已生成：${f.uri.pathSegments.last}');

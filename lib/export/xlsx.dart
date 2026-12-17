@@ -53,7 +53,9 @@ class XlsxExporter {
   static String _sheetXml(XlsxSheet sheet) {
     final sb = StringBuffer();
     sb.write('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>');
-    sb.write('<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>');
+    sb.write(
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>',
+    );
     sb.write('<row r="1">');
     for (var i = 0; i < sheet.headers.length; i++) {
       sb.write(_cellXml('${_colName(i + 1)}1', sheet.headers[i], 1));
@@ -72,7 +74,8 @@ class XlsxExporter {
     return sb.toString();
   }
 
-  static const String _stylesXml = '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+  static const String _stylesXml =
+      '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
 <fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>
 <fills count="1"><fill><patternFill patternType="none"/></fill></fills>
@@ -87,17 +90,24 @@ class XlsxExporter {
     final rels = StringBuffer();
     for (var idx = 0; idx < sheets.length; idx++) {
       final n = idx + 1;
-      overrides.write('<Override PartName="/xl/worksheets/sheet$n.xml" '
-          'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>');
+      overrides.write(
+        '<Override PartName="/xl/worksheets/sheet$n.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>',
+      );
       var name = sheets[idx].name.replaceAll(RegExp(r'[\\/*?\[\]:]'), '_');
       if (name.length > 31) name = name.substring(0, 31);
       if (name.isEmpty) name = 'Sheet$n';
-      workbookSheets.write('<sheet name="${_esc(name)}" sheetId="$n" r:id="rId$n"/>');
-      rels.write('<Relationship Id="rId$n" '
-          'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" '
-          'Target="worksheets/sheet$n.xml"/>');
+      workbookSheets.write(
+        '<sheet name="${_esc(name)}" sheetId="$n" r:id="rId$n"/>',
+      );
+      rels.write(
+        '<Relationship Id="rId$n" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" '
+        'Target="worksheets/sheet$n.xml"/>',
+      );
     }
-    final contentTypes = '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    final contentTypes =
+        '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
 <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
 <Default Extension="xml" ContentType="application/xml"/>
@@ -108,7 +118,8 @@ $overrides
     final workbook = '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
 <sheets>$workbookSheets</sheets></workbook>''';
-    final wbRels = '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    final wbRels =
+        '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
 $rels
 <Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
@@ -149,7 +160,12 @@ $rels
   static Future<bool> share(File file, {String? subject}) async {
     try {
       await Share.shareXFiles(
-        [XFile(file.path, mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')],
+        [
+          XFile(
+            file.path,
+            mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          ),
+        ],
         subject: subject ?? file.uri.pathSegments.last,
         sharePositionOrigin: const Rect.fromLTWH(0, 0, 1, 1),
       );

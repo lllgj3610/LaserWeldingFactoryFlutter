@@ -27,14 +27,16 @@ class ThemeController extends InheritedWidget {
 
 // ==================== iOS 液态玻璃组件 ====================
 
-/// 玻璃卡片：强模糊 + 半透明渐变 + 镜面高光描边 + 柔和投影 + iOS 大圆角。
-class GlassCard extends StatelessWidget {
+/// iOS 简洁卡片：系统卡片色 + 轻模糊 + 发丝描边 + 柔和投影；
+/// 自带入场淡入上移动效与按压缩放反馈。
+class GlassCard extends StatefulWidget {
   final Widget child;
   final EdgeInsetsGeometry? margin;
   final EdgeInsetsGeometry? padding;
   final VoidCallback? onTap;
   final double radius;
   final Color? tint;
+  final bool animate;
 
   const GlassCard({
     super.key,
@@ -42,91 +44,103 @@ class GlassCard extends StatelessWidget {
     this.margin,
     this.padding,
     this.onTap,
-    this.radius = 26,
+    this.radius = 22,
     this.tint,
+    this.animate = true,
   });
+
+  @override
+  State<GlassCard> createState() => _GlassCardState();
+}
+
+class _GlassCardState extends State<GlassCard> {
+  bool _pressed = false;
 
   @override
   Widget build(BuildContext context) {
     final dark = ThemeController.of(context).dark;
-    final r = BorderRadius.circular(radius);
-    final List<Color> baseColors = dark
-        ? const [Color(0xB31A202C), Color(0x9910141E)]
-        : const [Color(0xE6FFFFFF), Color(0xA6FFFFFF)];
+    final r = BorderRadius.circular(widget.radius);
+    final surfaceColor = iosCardSurface(dark)
+        .withValues(alpha: dark ? 0.88 : 0.86);
     final borderColor = dark
-        ? Colors.white.withValues(alpha: 0.16)
-        : Colors.white.withValues(alpha: 0.92);
+        ? Colors.white.withValues(alpha: 0.08)
+        : Colors.black.withValues(alpha: 0.05);
 
     Widget surface = ClipRRect(
       borderRadius: r,
       child: GlassBlur(
-        sigma: 24,
+        sigma: 18,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: baseColors,
-            ),
-            border: Border.all(color: borderColor, width: 1),
+            color: surfaceColor,
+            border: Border.all(color: borderColor, width: 0.6),
           ),
           child: Stack(
             children: [
-              if (tint != null)
+              if (widget.tint != null)
                 Positioned.fill(
-                  child: IgnorePointer(child: ColoredBox(color: tint!)),
+                  child: IgnorePointer(child: ColoredBox(color: widget.tint!)),
                 ),
-              // 顶部镜面高光（液态玻璃的上缘反光）
-              Positioned(
-                left: 0,
-                right: 0,
-                top: 0,
-                height: 1.2,
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.white.withValues(alpha: dark ? 0.42 : 0.95),
-                          Colors.white.withValues(alpha: 0.0),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+              Padding(
+                padding: widget.padding ?? EdgeInsets.zero,
+                child: widget.child,
               ),
-              Padding(padding: padding ?? EdgeInsets.zero, child: child),
             ],
           ),
         ),
       ),
     );
-    if (onTap != null) {
+
+    if (widget.onTap != null) {
       surface = GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: onTap,
+        onTapDown: (_) => setState(() => _pressed = true),
+        onTapUp: (_) => setState(() => _pressed = false),
+        onTapCancel: () => setState(() => _pressed = false),
+        onTap: widget.onTap,
         child: surface,
       );
     }
-    return Container(
-      margin: margin,
-      decoration: BoxDecoration(
-        borderRadius: r,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: dark ? 0.40 : 0.08),
-            blurRadius: 28,
-            offset: const Offset(0, 12),
-          ),
-        ],
+
+    Widget card = AnimatedScale(
+      scale: _pressed ? 0.98 : 1.0,
+      duration: const Duration(milliseconds: 120),
+      curve: Curves.easeOut,
+      child: Container(
+        margin: widget.margin,
+        decoration: BoxDecoration(
+          borderRadius: r,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: dark ? 0.30 : 0.05),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: surface,
       ),
-      child: surface,
+    );
+
+    if (!widget.animate) return card;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 340),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, child) => Opacity(
+        opacity: t,
+        child: Transform.translate(
+          offset: Offset(0, 10 * (1 - t)),
+          child: child,
+        ),
+      ),
+      child: card,
     );
   }
 }
 
-/// iOS 胶囊主按钮（系统蓝渐变 + 顶部高光 + 细白描边）。
-class GlassButton extends StatelessWidget {
+/// iOS 填充主按钮：系统蓝纯色 + 圆角 14 + 按压缩放/变淡反馈。
+class GlassButton extends StatefulWidget {
   final String text;
   final VoidCallback? onTap;
   final IconData? icon;
@@ -143,87 +157,73 @@ class GlassButton extends StatelessWidget {
   });
 
   @override
+  State<GlassButton> createState() => _GlassButtonState();
+}
+
+class _GlassButtonState extends State<GlassButton> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
     final dark = ThemeController.of(context).dark;
-    final radius = BorderRadius.circular(999);
-    final enabled = onTap != null;
-    final content = Container(
-      width: expand ? double.infinity : null,
-      constraints: const BoxConstraints(minHeight: 44),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: enabled
-              ? (dark
-                    ? [const Color(0xFF3D9BFF), const Color(0xFF0A6CFF)]
-                    : [const Color(0xFF2E9BFF), const Color(0xFF0066E6)])
-              : [
-                  Colors.grey.withValues(alpha: 0.45),
-                  Colors.grey.withValues(alpha: 0.35),
-                ],
-        ),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.35),
-          width: 0.8,
-        ),
-        boxShadow: enabled
-            ? [
-                BoxShadow(
-                  color: const Color(0xFF007AFF)
-                      .withValues(alpha: dark ? 0.35 : 0.28),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-              ]
-            : null,
-      ),
-      foregroundDecoration: BoxDecoration(
-        borderRadius: radius,
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.center,
-          colors: [
-            Colors.white.withValues(alpha: 0.18),
-            Colors.white.withValues(alpha: 0.0),
-          ],
-        ),
-      ),
-      child: Row(
-        mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 17, color: Colors.white),
-            const SizedBox(width: 5),
-          ],
-          Flexible(
-            child: Text(
-              text,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: fontSize,
-                fontWeight: FontWeight.w600,
-                letterSpacing: -0.1,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+    final enabled = widget.onTap != null;
+    final bg = enabled ? (dark ? iosBlueDark : iosBlue) : iosFill(dark);
+    final fg = enabled
+        ? Colors.white
+        : iosTertiaryLabel(dark).withValues(alpha: 0.75);
+
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: content,
+      onTapDown: enabled ? (_) => setState(() => _pressed = true) : null,
+      onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
+      onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
+      onTap: widget.onTap,
+      child: AnimatedScale(
+        scale: _pressed ? 0.97 : 1.0,
+        duration: const Duration(milliseconds: 110),
+        curve: Curves.easeOut,
+        child: AnimatedOpacity(
+          opacity: _pressed ? 0.82 : 1.0,
+          duration: const Duration(milliseconds: 110),
+          child: Container(
+            width: widget.expand ? double.infinity : null,
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (widget.icon != null) ...[
+                  Icon(widget.icon, size: 17, color: fg),
+                  const SizedBox(width: 6),
+                ],
+                Flexible(
+                  child: Text(
+                    widget.text,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: widget.fontSize,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.1,
+                      color: fg,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
 
-/// 玻璃圆形图标按钮（返回键 / 删除）。
-class GlassIconButton extends StatelessWidget {
+/// iOS 圆形图标按钮（返回 / 删除）：系统填充色圆形 + 点击缩放。
+class GlassIconButton extends StatefulWidget {
   final IconData icon;
   final VoidCallback? onTap;
   final double size;
@@ -233,50 +233,43 @@ class GlassIconButton extends StatelessWidget {
     super.key,
     required this.icon,
     this.onTap,
-    this.size = 36,
+    this.size = 38,
     this.color,
   });
+
+  @override
+  State<GlassIconButton> createState() => _GlassIconButtonState();
+}
+
+class _GlassIconButtonState extends State<GlassIconButton> {
+  bool _pressed = false;
 
   @override
   Widget build(BuildContext context) {
     final dark = ThemeController.of(context).dark;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: dark
-                ? [
-                    Colors.white.withValues(alpha: 0.16),
-                    Colors.white.withValues(alpha: 0.06),
-                  ]
-                : [
-                    Colors.white.withValues(alpha: 0.90),
-                    Colors.white.withValues(alpha: 0.55),
-                  ],
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) => setState(() => _pressed = false),
+      onTapCancel: () => setState(() => _pressed = false),
+      onTap: widget.onTap,
+      child: AnimatedScale(
+        scale: _pressed ? 0.9 : 1.0,
+        duration: const Duration(milliseconds: 110),
+        curve: Curves.easeOut,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 140),
+          width: widget.size,
+          height: widget.size,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: _pressed ? iosFillPressed(dark) : iosFill(dark),
           ),
-          border: Border.all(
-            color: dark ? Colors.white.withValues(alpha: 0.18) : Colors.white,
-            width: 1,
+          child: Icon(
+            widget.icon,
+            size: widget.size * 0.5,
+            color: widget.color ?? Theme.of(context).colorScheme.primary,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: dark ? 0.25 : 0.06),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Icon(
-          icon,
-          size: size * 0.5,
-          color: color ?? (dark ? Colors.white : const Color(0xFF1C1C1E)),
         ),
       ),
     );
@@ -306,7 +299,7 @@ class SectionTitle extends StatelessWidget {
   }
 }
 
-/// iOS 风格指标卡片。
+/// iOS 简洁指标卡片：数值变化时淡入上滑切换。
 class MetricCard extends StatelessWidget {
   final String title;
   final String value;
@@ -323,7 +316,7 @@ class MetricCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return GlassCard(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 13),
-      radius: 22,
+      radius: 18,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -332,20 +325,42 @@ class MetricCard extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
-              color: scheme.onSurface.withValues(alpha: 0.6),
+              color: scheme.onSurface.withValues(alpha: 0.58),
             ),
           ),
           const SizedBox(height: 5),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              value,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.3,
-                color: color ?? scheme.onSurface,
+          ClipRect(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 260),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeIn,
+              transitionBuilder: (child, anim) => FadeTransition(
+                opacity: anim,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0, 0.35),
+                    end: Offset.zero,
+                  ).animate(anim),
+                  child: child,
+                ),
+              ),
+              layoutBuilder: (current, previous) => Stack(
+                alignment: Alignment.centerLeft,
+                children: [...previous, if (current != null) current],
+              ),
+              child: FittedBox(
+                key: ValueKey<String>(value),
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                    color: color ?? scheme.onSurface,
+                  ),
+                ),
               ),
             ),
           ),
@@ -449,23 +464,21 @@ TextStyle _labelStyle(BuildContext context) {
 InputDecoration _glassInput(BuildContext context, {String? suffix}) {
   final dark = ThemeController.of(context).dark;
   final scheme = Theme.of(context).colorScheme;
-  final radius = BorderRadius.circular(16);
-  final enabledBorder = OutlineInputBorder(
+  final radius = BorderRadius.circular(12);
+  final baseBorder = OutlineInputBorder(
     borderRadius: radius,
     borderSide: BorderSide(
       color: dark
-          ? Colors.white.withValues(alpha: 0.12)
-          : Colors.white.withValues(alpha: 0.95),
+          ? Colors.white.withValues(alpha: 0.06)
+          : Colors.black.withValues(alpha: 0.03),
       width: 1,
     ),
   );
   return InputDecoration(
     isDense: true,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
     filled: true,
-    fillColor: dark
-        ? Colors.white.withValues(alpha: 0.08)
-        : Colors.white.withValues(alpha: 0.72),
+    fillColor: iosFill(dark),
     hintStyle: TextStyle(
       fontSize: 15,
       color: scheme.onSurface.withValues(alpha: 0.35),
@@ -476,8 +489,9 @@ InputDecoration _glassInput(BuildContext context, {String? suffix}) {
       fontWeight: FontWeight.w500,
       color: scheme.onSurface.withValues(alpha: 0.5),
     ),
-    enabledBorder: enabledBorder,
-    disabledBorder: enabledBorder,
+    enabledBorder: baseBorder,
+    disabledBorder: baseBorder,
+    border: baseBorder,
     focusedBorder: OutlineInputBorder(
       borderRadius: radius,
       borderSide: BorderSide(color: scheme.primary, width: 1.6),
@@ -665,16 +679,14 @@ class AppDropdown<T> extends StatelessWidget {
       label,
       Container(
         height: 50,
-        padding: const EdgeInsets.symmetric(horizontal: 15),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          color: dark
-              ? Colors.white.withValues(alpha: 0.08)
-              : Colors.white.withValues(alpha: 0.72),
+          borderRadius: BorderRadius.circular(12),
+          color: iosFill(dark),
           border: Border.all(
             color: dark
-                ? Colors.white.withValues(alpha: 0.12)
-                : Colors.white.withValues(alpha: 0.95),
+                ? Colors.white.withValues(alpha: 0.06)
+                : Colors.black.withValues(alpha: 0.03),
             width: 1,
           ),
         ),
@@ -695,8 +707,8 @@ class AppDropdown<T> extends StatelessWidget {
               size: 16,
               color: scheme.onSurface.withValues(alpha: 0.45),
             ),
-            dropdownColor: dark ? const Color(0xFF1C2230) : Colors.white,
-            borderRadius: BorderRadius.circular(20),
+            dropdownColor: iosCardSurface(dark),
+            borderRadius: BorderRadius.circular(14),
             menuMaxHeight: 360,
             itemHeight: 50,
             style: TextStyle(
@@ -727,7 +739,7 @@ class AppDropdown<T> extends StatelessWidget {
 
 // ==================== 弹窗 ====================
 
-/// 统一玻璃弹窗：标题 + 可滚动内容 + 取消/保存按钮。
+/// 统一表单弹窗：iOS 圆角面板 + 标题 + 可滚动内容 + 取消/保存。
 class GlassDialogShell extends StatelessWidget {
   final String title;
   final Widget child;
@@ -749,6 +761,7 @@ class GlassDialogShell extends StatelessWidget {
     final dark = ThemeController.of(context).dark;
     final scheme = Theme.of(context).colorScheme;
     final maxH = MediaQuery.of(context).size.height * 0.82;
+    final r = BorderRadius.circular(26);
     return Dialog(
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
@@ -756,93 +769,97 @@ class GlassDialogShell extends StatelessWidget {
       insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 24),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: 480, maxHeight: maxH),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(34),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: dark ? 0.5 : 0.18),
-                blurRadius: 40,
-                offset: const Offset(0, 16),
-              ),
-            ],
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOutCubic,
+          builder: (context, t, child) => Opacity(
+            opacity: t,
+            child: Transform.scale(scale: 0.94 + 0.06 * t, child: child),
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(34),
-            child: GlassBlur(
-              sigma: 30,
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: dark
-                        ? [const Color(0xEB1E2432), const Color(0xE6141924)]
-                        : [const Color(0xF5FFFFFF), const Color(0xEBF1F5FF)],
-                  ),
-                  border: Border.all(
-                    color: dark
-                        ? Colors.white.withValues(alpha: 0.18)
-                        : Colors.white,
-                    width: 1.1,
-                  ),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: r,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: dark ? 0.5 : 0.16),
+                  blurRadius: 36,
+                  offset: const Offset(0, 14),
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(22, 20, 22, 8),
-                      child: Text(
-                        title,
-                        style: TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
-                          color: scheme.onSurface,
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: r,
+              child: GlassBlur(
+                sigma: 30,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: (dark ? const Color(0xFF1C1C1E) : Colors.white)
+                        .withValues(alpha: 0.96),
+                    border: Border.all(
+                      color: dark
+                          ? Colors.white.withValues(alpha: 0.10)
+                          : Colors.black.withValues(alpha: 0.05),
+                      width: 0.6,
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                        child: Text(
+                          title,
+                          style: TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.2,
+                            color: scheme.onSurface,
+                          ),
                         ),
                       ),
-                    ),
-                    Flexible(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
-                        child: child,
+                      Flexible(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
+                          child: child,
+                        ),
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 6, 16, 14),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          TextButton(
-                            onPressed: () => Navigator.of(context).pop(),
-                            style: TextButton.styleFrom(
-                              foregroundColor: scheme.onSurface.withValues(
-                                alpha: 0.6,
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 8, 16, 14),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            TextButton(
+                              onPressed: () => Navigator.of(context).pop(),
+                              style: TextButton.styleFrom(
+                                foregroundColor: scheme.onSurface.withValues(
+                                  alpha: 0.6,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
                               ),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 12,
+                              child: Text(
+                                cancelText,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
-                            child: Text(
-                              cancelText,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                              ),
+                            const SizedBox(width: 4),
+                            GlassButton(
+                              text: confirmText,
+                              onTap: onConfirm,
+                              fontSize: 15,
                             ),
-                          ),
-                          const SizedBox(width: 4),
-                          GlassButton(
-                            text: confirmText,
-                            onTap: onConfirm,
-                            fontSize: 15,
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -853,7 +870,7 @@ class GlassDialogShell extends StatelessWidget {
   }
 }
 
-/// iOS 风格确认弹窗（删除、恢复等破坏性操作）：玻璃材质 + 双按钮。
+/// iOS 风格确认弹窗（删除、恢复等破坏性操作）：系统弹窗外观 + 缩放弹出。
 Future<bool?> showConfirmDialog(
   BuildContext context, {
   required String title,
@@ -863,110 +880,128 @@ Future<bool?> showConfirmDialog(
 }) {
   final dark = ThemeController.of(context).dark;
   final scheme = Theme.of(context).colorScheme;
-  final divider = scheme.onSurface.withValues(alpha: 0.12);
+  final divider = iosSeparator(dark);
   return showDialog<bool>(
     context: context,
     builder: (ctx) => Dialog(
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 34),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 36),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 340),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(32),
-          child: GlassBlur(
-            sigma: 30,
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: dark
-                      ? [const Color(0xEB222838), const Color(0xE6161B26)]
-                      : [const Color(0xF7FFFFFF), const Color(0xEEF2F6FF)],
+        constraints: const BoxConstraints(maxWidth: 300),
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          builder: (context, t, child) => Opacity(
+            opacity: t,
+            child: Transform.scale(scale: 0.92 + 0.08 * t, child: child),
+          ),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: dark ? 0.5 : 0.18),
+                  blurRadius: 32,
+                  offset: const Offset(0, 12),
                 ),
-                border: Border.all(
-                  color: dark
-                      ? Colors.white.withValues(alpha: 0.18)
-                      : Colors.white,
-                  width: 1.1,
-                ),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(22, 22, 22, 16),
-                    child: Column(
-                      children: [
-                        Text(
-                          title,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            color: scheme.onSurface,
-                          ),
-                        ),
-                        if (message.isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: Text(
-                              message,
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: GlassBlur(
+                sigma: 30,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: (dark ? const Color(0xFF1C1C1E) : Colors.white)
+                        .withValues(alpha: 0.97),
+                    border: Border.all(
+                      color: dark
+                          ? Colors.white.withValues(alpha: 0.10)
+                          : Colors.black.withValues(alpha: 0.04),
+                      width: 0.6,
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+                        child: Column(
+                          children: [
+                            Text(
+                              title,
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                fontSize: 13,
-                                height: 1.4,
-                                color: scheme.onSurface.withValues(alpha: 0.65),
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                                color: scheme.onSurface,
                               ),
                             ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  Divider(height: 0.6, thickness: 0.6, color: divider),
-                  SizedBox(
-                    height: 50,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => Navigator.pop(ctx, false),
-                            child: Center(
-                              child: Text(
-                                '取消',
-                                style: TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w500,
-                                  color: scheme.primary,
+                            if (message.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 6),
+                                child: Text(
+                                  message,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    height: 1.4,
+                                    color: scheme.onSurface.withValues(
+                                      alpha: 0.62,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      Divider(height: 0.5, thickness: 0.5, color: divider),
+                      SizedBox(
+                        height: 48,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => Navigator.pop(ctx, false),
+                                child: Center(
+                                  child: Text(
+                                    '取消',
+                                    style: TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w500,
+                                      color: scheme.primary,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ),
-                        Container(width: 0.6, height: 50, color: divider),
-                        Expanded(
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => Navigator.pop(ctx, true),
-                            child: Center(
-                              child: Text(
-                                confirmText,
-                                style: TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w600,
-                                  color: confirmColor ?? scheme.primary,
+                            Container(width: 0.5, height: 48, color: divider),
+                            Expanded(
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () => Navigator.pop(ctx, true),
+                                child: Center(
+                                  child: Text(
+                                    confirmText,
+                                    style: TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w600,
+                                      color: confirmColor ?? scheme.primary,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ),
@@ -1010,21 +1045,10 @@ Future<int?> showGlassDatePicker(
         alignment: Alignment.bottomCenter,
         child: Container(
           decoration: BoxDecoration(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(34)),
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: dark
-                  ? [const Color(0xF21E2432), const Color(0xF2141924)]
-                  : [const Color(0xFAFFFFFF), const Color(0xF6F1F5FF)],
-            ),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+            color: iosCardSurface(dark),
             border: Border(
-              top: BorderSide(
-                color: dark
-                    ? Colors.white.withValues(alpha: 0.18)
-                    : Colors.white,
-                width: 1,
-              ),
+              top: BorderSide(color: iosSeparator(dark), width: 0.5),
             ),
           ),
           child: SafeArea(
@@ -1135,6 +1159,102 @@ Future<int?> showGlassDatePicker(
     },
   );
   return result;
+}
+
+// ==================== iOS 分段控件 ====================
+
+/// iOS 分段控件（UISegmentedControl）：灰色胶囊轨道 + 滑块滑动动画。
+class IosSegmentedControl extends StatelessWidget {
+  final List<String> labels;
+  final int index;
+  final ValueChanged<int> onChanged;
+
+  const IosSegmentedControl({
+    super.key,
+    required this.labels,
+    required this.index,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = ThemeController.of(context).dark;
+    final label = iosLabel(dark);
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: dark ? const Color(0xFF2C2C2E) : const Color(0x1F767680),
+        borderRadius: BorderRadius.circular(11),
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedAlign(
+                duration: const Duration(milliseconds: 240),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment(
+                  labels.length <= 1 ? 0 : -1 + 2 * index / (labels.length - 1),
+                  0,
+                ),
+                child: FractionallySizedBox(
+                  widthFactor: 1 / labels.length,
+                  heightFactor: 1,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: dark ? const Color(0xFF636366) : Colors.white,
+                      borderRadius: BorderRadius.circular(8.5),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(
+                            alpha: dark ? 0.0 : 0.12,
+                          ),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.04),
+                          blurRadius: 1,
+                          offset: const Offset(0, 0.5),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              for (var i = 0; i < labels.length; i++)
+                Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onChanged(i),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 9),
+                      child: AnimatedDefaultTextStyle(
+                        duration: const Duration(milliseconds: 200),
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: index == i
+                              ? FontWeight.w600
+                              : FontWeight.w500,
+                          color: index == i
+                              ? label
+                              : label.withValues(alpha: dark ? 0.7 : 0.62),
+                        ),
+                        child: Text(labels[i], textAlign: TextAlign.center),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 // ==================== 通用工具 ====================

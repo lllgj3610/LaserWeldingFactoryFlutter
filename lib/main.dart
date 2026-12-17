@@ -64,6 +64,8 @@ class _LaserAppState extends State<LaserApp> {
             ],
             scaffoldMessengerKey: messengerKey,
             theme: buildAppTheme(dark),
+            themeAnimationDuration: const Duration(milliseconds: 280),
+            themeAnimationCurve: Curves.easeOutCubic,
             home: AppShell(
               state: state,
               dark: dark,
@@ -110,44 +112,108 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final s = widget.state;
-    Widget body;
-    if (s.loading) {
-      body = const Center(child: CircularProgressIndicator());
-    } else if (subRoute != null) {
-      body = _SubScreen(
-        route: subRoute!,
-        state: s,
-        onBack: () => setState(() => subRoute = null),
-      );
-    } else {
-      body = Column(
-        children: [
-          Expanded(
-            child: IndexedStack(
-              index: tab,
-              children: [
-                HomeScreen(
-                  state: s,
-                  onNavigate: (r) => setState(() => subRoute = r),
+    final pages = <Widget>[
+      HomeScreen(state: s, onNavigate: (r) => setState(() => subRoute = r)),
+      ProfitScreen(state: s),
+      OrderScreen(state: s),
+      FinanceScreen(state: s),
+      MineScreen(state: s, onNavigate: (r) => setState(() => subRoute = r)),
+    ];
+
+    // 五个主页面常驻（保留输入/滚动状态），切换时淡入淡出 + 轻微上移；
+    // 隐藏页不响应点击、暂停动画。
+    final tabsBody = Column(
+      children: [
+        Expanded(
+          child: Stack(
+            children: [
+              for (var i = 0; i < pages.length; i++)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    ignoring: tab != i,
+                    child: TickerMode(
+                      enabled: tab == i,
+                      child: AnimatedOpacity(
+                        opacity: tab == i ? 1 : 0,
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOut,
+                        child: AnimatedSlide(
+                          offset: tab == i
+                              ? Offset.zero
+                              : const Offset(0, 0.012),
+                          duration: const Duration(milliseconds: 260),
+                          curve: Curves.easeOutCubic,
+                          child: pages[i],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-                ProfitScreen(state: s),
-                OrderScreen(state: s),
-                FinanceScreen(state: s),
-                MineScreen(
-                  state: s,
-                  onNavigate: (r) => setState(() => subRoute = r),
+            ],
+          ),
+        ),
+        _GlassBottomBar(
+          index: tab,
+          items: _tabs,
+          onSelect: (i) => setState(() => tab = i),
+        ),
+      ],
+    );
+
+    final body = Stack(
+      children: [
+        Positioned.fill(
+          child: s.loading
+              ? const Center(child: CircularProgressIndicator())
+              : IgnorePointer(
+                  ignoring: subRoute != null,
+                  child: AnimatedOpacity(
+                    opacity: subRoute == null ? 1 : 0,
+                    duration: const Duration(milliseconds: 240),
+                    curve: Curves.easeOut,
+                    child: AnimatedSlide(
+                      offset: subRoute == null
+                          ? Offset.zero
+                          : const Offset(-0.08, 0),
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeOutCubic,
+                      child: tabsBody,
+                    ),
+                  ),
                 ),
-              ],
-            ),
+        ),
+        // 二级页面：iOS 风格右侧推入 + 淡入
+        Positioned.fill(
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 320),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) {
+              return FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0.12, 0),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: child,
+                ),
+              );
+            },
+            child: subRoute == null
+                ? const SizedBox.shrink(key: ValueKey('tabs'))
+                : KeyedSubtree(
+                    key: ValueKey(subRoute),
+                    child: _SubScreen(
+                      route: subRoute!,
+                      state: s,
+                      onBack: () => setState(() => subRoute = null),
+                    ),
+                  ),
           ),
-          _GlassBottomBar(
-            index: tab,
-            items: _tabs,
-            onSelect: (i) => setState(() => tab = i),
-          ),
-        ],
-      );
-    }
+        ),
+      ],
+    );
 
     // 必须提供 Material/Scaffold 祖先：
     // 1) 没有 Material 时，Text 会继承 WidgetsApp 的兜底错误样式（红色等宽字体 + 黄色双下划线）；
@@ -178,63 +244,128 @@ class _GlassBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = ThemeController.of(context).dark;
-    final scheme = Theme.of(context).colorScheme;
-    final primary = scheme.primary;
-    final onSurface = scheme.onSurface;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
-      child: GlassCard(
-        radius: 34,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-        child: Row(
-          children: [
-            for (var i = 0; i < items.length; i++)
-              Expanded(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => onSelect(i),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOutCubic,
-                    padding: const EdgeInsets.symmetric(vertical: 7),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(26),
-                      color: index == i
-                          ? primary.withValues(alpha: dark ? 0.24 : 0.12)
-                          : Colors.transparent,
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          items[i][2] as IconData,
-                          size: 23,
-                          color: index == i
-                              ? primary
-                              : onSurface.withValues(alpha: dark ? 0.62 : 0.45),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          items[i][1] as String,
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            letterSpacing: 0.1,
-                            fontWeight: index == i
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: index == i
-                                ? primary
-                                : onSurface.withValues(
-                                    alpha: dark ? 0.62 : 0.45,
-                                  ),
-                          ),
-                        ),
-                      ],
-                    ),
+    return ClipRect(
+      child: GlassBlur(
+        sigma: 25,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: (dark ? const Color(0xFF1C1C1E) : Colors.white).withValues(
+              alpha: 0.88,
+            ),
+            border: Border(
+              top: BorderSide(color: iosSeparator(dark), width: 0.5),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(4, 6, 4, 4),
+            child: Row(
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  _TabBarItem(
+                    icon: items[i][2] as IconData,
+                    label: items[i][1] as String,
+                    selected: index == i,
+                    onTap: () => onSelect(i),
                   ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// iOS 原生标签栏单项：选中时图标弹跳缩放 + 颜色渐变过渡。
+class _TabBarItem extends StatefulWidget {
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _TabBarItem({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  State<_TabBarItem> createState() => _TabBarItemState();
+}
+
+class _TabBarItemState extends State<_TabBarItem>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c;
+  late final Animation<double> _scale;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+    _scale = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.84), weight: 30),
+      TweenSequenceItem(tween: Tween(begin: 0.84, end: 1.12), weight: 35),
+      TweenSequenceItem(tween: Tween(begin: 1.12, end: 1.0), weight: 35),
+    ]).animate(CurvedAnimation(parent: _c, curve: Curves.easeOut));
+    if (widget.selected) _c.value = 1;
+  }
+
+  @override
+  void didUpdateWidget(covariant _TabBarItem oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selected && !oldWidget.selected) {
+      _c.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+    final color = widget.selected ? primary : iosGray;
+
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ScaleTransition(
+                scale: _scale,
+                child: TweenAnimationBuilder<Color?>(
+                  tween: ColorTween(end: color),
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOut,
+                  builder: (context, c, _) =>
+                      Icon(widget.icon, size: 24, color: c ?? color),
                 ),
               ),
-          ],
+              const SizedBox(height: 2),
+              AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 200),
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: widget.selected
+                      ? FontWeight.w600
+                      : FontWeight.w500,
+                  color: color,
+                ),
+                child: Text(widget.label),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -92,7 +92,7 @@ class _MineScreenState extends State<MineScreen> {
           const SectionTitle('客户管理'),
           const Text(
             '添加客户名称后，可在「订单 → 新增订单」中直接选择引用。',
-            style: TextStyle(fontSize: 12, color: Colors.grey),
+            style: TextStyle(fontSize: 12, color: iosGray),
           ),
           const SizedBox(height: 6),
           GlassActionRow(
@@ -115,7 +115,7 @@ class _MineScreenState extends State<MineScreen> {
           const SectionTitle('备份与恢复'),
           const Text(
             '数据保存在本机，建议定期备份。恢复前会进行完整性检查，确认后才覆盖现有数据。',
-            style: TextStyle(fontSize: 12, color: Colors.grey),
+            style: TextStyle(fontSize: 12, color: iosGray),
           ),
           const SizedBox(height: 6),
           _exportBtn('手动备份（导出全部数据）', CupertinoIcons.doc_on_doc, s.exportBackup),
@@ -150,7 +150,7 @@ class _MineScreenState extends State<MineScreen> {
           const SizedBox(height: 4),
           const Text(
             '所有利润核算统一采用未税收入口径；增值税销项税额仅作披露，不作为成本扣除。',
-            style: TextStyle(fontSize: 12, color: Colors.grey),
+            style: TextStyle(fontSize: 12, color: iosGray),
           ),
         ],
       ),

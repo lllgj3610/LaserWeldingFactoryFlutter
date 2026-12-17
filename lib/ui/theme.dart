@@ -3,51 +3,69 @@ import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-// iOS 系统色（中国制造业/股市惯例：盈利绿、亏损红、预警橙，兼顾浅色/深色可读性）
+// ==================== iOS 系统调色板（遵循 Human Interface Guidelines） ====================
+// 盈利/亏损沿用中国工厂记账习惯：盈利绿、亏损红、预警橙。
 const Color profitGreen = Color(0xFF1E9E4A);
 const Color lossRed = Color(0xFFFF3B30);
 const Color warningOrange = Color(0xFFFF9500);
 const Color primaryBlue = Color(0xFF007AFF);
 
-const Color iosBlue = Color(0xFF007AFF);
-const Color iosBlueDark = Color(0xFF0A84FF);
-const Color iosTeal = Color(0xFF32ADE6);
-const Color iosPurple = Color(0xFFAF52DE);
-const Color iosPink = Color(0xFFFF2D92);
+const Color iosBlue = Color(0xFF007AFF); // systemBlue（浅色）
+const Color iosBlueDark = Color(0xFF0A84FF); // systemBlue（深色）
+const Color iosGray = Color(0xFF8E8E93); // systemGray
+const Color iosGray2 = Color(0xFFAEAEB2);
+const Color iosGray3 = Color(0xFFC7C7CC);
+const Color iosGray4 = Color(0xFFD1D1D6);
+const Color iosGray5 = Color(0xFFE5E5EA);
+const Color iosGray6 = Color(0xFFF2F2F7); // systemGroupedBackground（浅色）
 
 Color profitColor(double v) =>
-    v > 0 ? profitGreen : (v < 0 ? lossRed : const Color(0xFF8E8E93));
+    v > 0 ? profitGreen : (v < 0 ? lossRed : iosGray);
+
+/// iOS 语义色：标签 / 分组背景 / 卡片 / 输入填充。所有组件统一从这里取色。
+Color iosLabel(bool dark) =>
+    dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
+Color iosSecondaryLabel(bool dark) =>
+    dark ? const Color(0x99EBEBF5) : const Color(0x993C3C43);
+Color iosTertiaryLabel(bool dark) =>
+    dark ? const Color(0x4DEBEBF5) : const Color(0x4D3C3C43);
+Color iosSeparator(bool dark) =>
+    dark ? const Color(0xFF38383A) : const Color(0xFFC6C6C8);
+Color iosGroupedBackground(bool dark) =>
+    dark ? const Color(0xFF000000) : iosGray6;
+Color iosCardSurface(bool dark) =>
+    dark ? const Color(0xFF1C1C1E) : const Color(0xFFFFFFFF);
+Color iosFill(bool dark) => dark ? const Color(0xFF2C2C2E) : iosGray6;
+Color iosFillPressed(bool dark) => dark ? const Color(0xFF3A3A3C) : iosGray5;
 
 ThemeData buildAppTheme(bool dark) {
   final scheme = dark
       ? const ColorScheme.dark(
           primary: iosBlueDark,
           onPrimary: Colors.white,
-          secondary: Color(0xFF64D2FF),
-          onSecondary: Color(0xFF001A2C),
-          surface: Color(0xFF161A22),
-          onSurface: Color(0xFFF2F5FA),
+          secondary: iosBlueDark,
+          onSecondary: Colors.white,
+          surface: Color(0xFF1C1C1E),
+          onSurface: Color(0xFFFFFFFF),
           error: Color(0xFFFF453A),
           onError: Colors.white,
-          outline: Color(0xFF48484A),
+          outline: Color(0xFF38383A),
         )
       : const ColorScheme.light(
           primary: iosBlue,
           onPrimary: Colors.white,
-          secondary: Color(0xFF30B0C7),
+          secondary: iosBlue,
           onSecondary: Colors.white,
-          surface: Colors.white,
-          onSurface: Color(0xFF1C1C1E),
+          surface: Color(0xFFFFFFFF),
+          onSurface: Color(0xFF000000),
           error: lossRed,
           onError: Colors.white,
-          outline: Color(0xFF8E8E93),
+          outline: Color(0xFFC6C6C8),
         );
 
-  final label = dark ? const Color(0xFFF2F5FA) : const Color(0xFF1C1C1E);
-  final base = Typography.material2021().black.apply(
-    bodyColor: label,
-    displayColor: label,
-  );
+  final label = iosLabel(dark);
+  final base = Typography.material2021(platform: TargetPlatform.iOS).black
+      .apply(bodyColor: label, displayColor: label);
   final textTheme = base.copyWith(
     headlineLarge: base.headlineLarge?.copyWith(
       fontSize: 32,
@@ -105,12 +123,10 @@ ThemeData buildAppTheme(bool dark) {
     brightness: dark ? Brightness.dark : Brightness.light,
     colorScheme: scheme,
     scaffoldBackgroundColor: Colors.transparent,
-    canvasColor: dark ? const Color(0xFF12161F) : const Color(0xFFF7F9FF),
+    canvasColor: iosGroupedBackground(dark),
     textTheme: textTheme,
     primaryTextTheme: textTheme,
-    dividerColor: dark
-        ? Colors.white.withValues(alpha: 0.10)
-        : Colors.black.withValues(alpha: 0.07),
+    dividerColor: iosSeparator(dark),
     splashFactory: NoSplash.splashFactory,
     highlightColor: Colors.transparent,
     splashColor: Colors.transparent,
@@ -121,6 +137,7 @@ ThemeData buildAppTheme(bool dark) {
       selectionHandleColor: scheme.primary,
     ),
     iconTheme: IconThemeData(color: label),
+    // 所有平台统一使用 iOS 风格的横向推入页面转场
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {
         TargetPlatform.android: CupertinoPageTransitionsBuilder(),
@@ -130,35 +147,31 @@ ThemeData buildAppTheme(bool dark) {
         TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
       },
     ),
+    // iOS 分段控件（UISegmentedControl）风格胶囊标签
     chipTheme: ChipThemeData(
       backgroundColor: dark
-          ? Colors.white.withValues(alpha: 0.08)
-          : Colors.white.withValues(alpha: 0.58),
-      selectedColor: scheme.primary.withValues(alpha: dark ? 0.28 : 0.14),
-      disabledColor: Colors.white.withValues(alpha: 0.05),
+          ? Colors.white.withValues(alpha: 0.12)
+          : const Color(0x1F767680),
+      selectedColor: dark ? const Color(0xFF636366) : Colors.white,
+      disabledColor: iosFill(dark),
       checkmarkColor: scheme.primary,
       showCheckmark: false,
-      side: BorderSide(
-        color: dark
-            ? Colors.white.withValues(alpha: 0.14)
-            : Colors.white.withValues(alpha: 0.95),
-        width: 1,
-      ),
+      side: BorderSide.none,
       shape: const StadiumBorder(),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       labelStyle: TextStyle(
         fontSize: 13,
         fontWeight: FontWeight.w500,
-        color: label.withValues(alpha: 0.88),
+        color: iosLabel(dark).withValues(alpha: dark ? 0.85 : 0.78),
       ),
       secondaryLabelStyle: TextStyle(
         fontSize: 13,
         fontWeight: FontWeight.w600,
-        color: scheme.primary,
+        color: label,
       ),
       surfaceTintColor: Colors.transparent,
-      shadowColor: Colors.transparent,
-      elevation: 0,
+      shadowColor: Colors.black.withValues(alpha: dark ? 0.2 : 0.10),
+      elevation: dark ? 0 : 1,
       pressElevation: 0,
       brightness: dark ? Brightness.dark : Brightness.light,
     ),
@@ -174,7 +187,7 @@ ThemeData buildAppTheme(bool dark) {
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      barrierColor: Colors.black.withValues(alpha: dark ? 0.45 : 0.26),
+      barrierColor: Colors.black.withValues(alpha: dark ? 0.5 : 0.24),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: Colors.transparent,
@@ -185,102 +198,36 @@ ThemeData buildAppTheme(bool dark) {
     cupertinoOverrideTheme: CupertinoThemeData(
       brightness: dark ? Brightness.dark : Brightness.light,
       primaryColor: scheme.primary,
+      scaffoldBackgroundColor: iosGroupedBackground(dark),
+      barBackgroundColor: iosCardSurface(dark),
     ),
   );
 }
 
-/// 液态玻璃背景：柔和的 iOS 风格渐变底 + 多枚环境光斑（纯 Flutter 绘制，Android/iOS 一致）。
+/// 应用背景：干净的 iOS 系统分组背景（浅色 #F2F2F7 系 / 深色纯黑系），
+/// 不再使用彩色光斑，保持界面简洁、原生。
 class GlassBackdrop extends StatelessWidget {
   final bool dark;
   const GlassBackdrop({super.key, required this.dark});
 
-  Widget _blob(Color color, double alpha, double size) {
-    return IgnorePointer(
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: RadialGradient(
-            colors: [
-              color.withValues(alpha: alpha),
-              color.withValues(alpha: 0),
-            ],
-            stops: const [0.0, 1.0],
-          ),
+  @override
+  Widget build(BuildContext context) {
+    final List<Color> bg = dark
+        ? const [Color(0xFF0A0A0C), Color(0xFF000000), Color(0xFF0A0A0C)]
+        : const [Color(0xFFF7F7FA), Color(0xFFF2F2F7), Color(0xFFEEEEF3)];
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: bg,
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
         ),
       ),
     );
   }
-
-  @override
-  Widget build(BuildContext context) {
-    final w = MediaQuery.of(context).size.width;
-    final h = MediaQuery.of(context).size.height;
-    final List<Color> bg = dark
-        ? const [Color(0xFF05070D), Color(0xFF0B1220), Color(0xFF0F1522)]
-        : const [Color(0xFFF2F7FF), Color(0xFFEEF1FF), Color(0xFFF8F3FF)];
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: bg,
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-        ),
-        if (dark) ...[
-          Positioned(
-            left: -w * 0.32,
-            top: -h * 0.20,
-            child: _blob(iosBlueDark, 0.50, w * 1.0),
-          ),
-          Positioned(
-            right: -w * 0.38,
-            top: h * 0.04,
-            child: _blob(iosPurple, 0.34, w * 0.90),
-          ),
-          Positioned(
-            right: -w * 0.30,
-            bottom: -h * 0.16,
-            child: _blob(iosTeal, 0.22, w * 0.88),
-          ),
-          Positioned(
-            left: -w * 0.28,
-            bottom: -h * 0.16,
-            child: _blob(iosPink, 0.14, w * 0.78),
-          ),
-        ] else ...[
-          Positioned(
-            left: -w * 0.32,
-            top: -h * 0.18,
-            child: _blob(const Color(0xFF6FA8FF), 0.38, w * 1.0),
-          ),
-          Positioned(
-            right: -w * 0.36,
-            top: h * 0.08,
-            child: _blob(const Color(0xFFB39CFF), 0.32, w * 0.90),
-          ),
-          Positioned(
-            right: -w * 0.30,
-            bottom: -h * 0.14,
-            child: _blob(const Color(0xFF5FE0F0), 0.26, w * 0.86),
-          ),
-          Positioned(
-            left: -w * 0.26,
-            bottom: -h * 0.14,
-            child: _blob(const Color(0xFFFFB7D9), 0.22, w * 0.76),
-          ),
-        ],
-      ],
-    );
-  }
 }
 
-/// 玻璃模糊层：统一封装 BackdropFilter，供卡片/导航/弹窗复用。
+/// 模糊层：统一封装 BackdropFilter，供卡片/导航/弹窗复用。
 class GlassBlur extends StatelessWidget {
   final Widget child;
   final double sigma;

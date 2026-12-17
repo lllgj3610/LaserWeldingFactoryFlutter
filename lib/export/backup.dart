@@ -30,8 +30,9 @@ class BackupManager {
     required List<PayrollSheet> payrollSheets,
     required List<PayrollItem> payrollItems,
   }) {
-    List<Map<String, dynamic>> conv(List list) =>
-        list.map((e) => (e as dynamic).toMap() as Map<String, dynamic>).toList();
+    List<Map<String, dynamic>> conv(List list) => list
+        .map((e) => (e as dynamic).toMap() as Map<String, dynamic>)
+        .toList();
     return {
       'version': 1,
       'app': appId,
@@ -63,16 +64,20 @@ class BackupManager {
       if (decoded is! Map) return BackupResult(false, '文件内容不是有效的备份格式');
       final data = Map<String, dynamic>.from(decoded);
       if (data['app'] != appId) return BackupResult(false, '不是本应用的有效备份文件');
-      if (data['version'] != 1) return BackupResult(false, '备份版本不兼容：${data['version']}');
+      if (data['version'] != 1)
+        return BackupResult(false, '备份版本不兼容：${data['version']}');
       final orders = (data['orders'] as List?) ?? const [];
       final customers = (data['customers'] as List?) ?? const [];
       final custIds = customers.map((c) => (c as Map)['id']).toSet();
       final badOrder = orders.any((o) {
         final m = o as Map;
-        return (m['orderNo'] ?? '').toString().isEmpty || ((m['customerId'] as num?)?.toInt() ?? 0) <= 0;
+        return (m['orderNo'] ?? '').toString().isEmpty ||
+            ((m['customerId'] as num?)?.toInt() ?? 0) <= 0;
       });
       if (badOrder) return BackupResult(false, '订单数据存在缺失字段，已停止恢复以防数据损坏');
-      final orphanCount = orders.where((o) => !custIds.contains((o as Map)['customerId'])).length;
+      final orphanCount = orders
+          .where((o) => !custIds.contains((o as Map)['customerId']))
+          .length;
       final buf = StringBuffer()
         ..write('校验通过。包含：客户 ${customers.length}、订单 ${orders.length}、')
         ..write('设备 ${((data['devices'] as List?) ?? const []).length}、')
@@ -81,9 +86,13 @@ class BackupManager {
         ..write('收入 ${((data['incomes'] as List?) ?? const []).length}、')
         ..write('支出 ${((data['expenses'] as List?) ?? const []).length}、')
         ..write('应收 ${((data['receivables'] as List?) ?? const []).length}、')
-        ..write('来料 ${((data['incomingMaterials'] as List?) ?? const []).length}、')
+        ..write(
+          '来料 ${((data['incomingMaterials'] as List?) ?? const []).length}、',
+        )
         ..write('送货 ${((data['deliveries'] as List?) ?? const []).length}、')
-        ..write('工资表 ${((data['payrollSheets'] as List?) ?? const []).length}（明细 ${((data['payrollItems'] as List?) ?? const []).length}）条记录。');
+        ..write(
+          '工资表 ${((data['payrollSheets'] as List?) ?? const []).length}（明细 ${((data['payrollItems'] as List?) ?? const []).length}）条记录。',
+        );
       if (orphanCount > 0) buf.write('\n注意：$orphanCount 条订单未找到对应客户档案。');
       return BackupResult(true, buf.toString(), data);
     } catch (e) {
@@ -92,7 +101,10 @@ class BackupManager {
   }
 
   /// 清空旧数据并写入备份（调用前必须已获得用户确认）。
-  static Future<void> restore(Repository repo, Map<String, dynamic> data) async {
+  static Future<void> restore(
+    Repository repo,
+    Map<String, dynamic> data,
+  ) async {
     await repo.clearAll();
     List<Map<String, dynamic>> listOf(String key) =>
         ((data[key] as List?) ?? const [])
@@ -115,10 +127,16 @@ class BackupManager {
       await repo.restoreInsert('wage_records', WageRecord.fromMap(m).toMap());
     }
     for (final m in listOf('incomes')) {
-      await repo.restoreInsert('income_records', IncomeRecord.fromMap(m).toMap());
+      await repo.restoreInsert(
+        'income_records',
+        IncomeRecord.fromMap(m).toMap(),
+      );
     }
     for (final m in listOf('expenses')) {
-      await repo.restoreInsert('expense_records', ExpenseRecord.fromMap(m).toMap());
+      await repo.restoreInsert(
+        'expense_records',
+        ExpenseRecord.fromMap(m).toMap(),
+      );
     }
     for (final m in listOf('receivables')) {
       await repo.restoreInsert('receivables', Receivable.fromMap(m).toMap());
@@ -127,13 +145,22 @@ class BackupManager {
       await repo.restoreInsert('quote_plans', QuotePlan.fromMap(m).toMap());
     }
     for (final m in listOf('incomingMaterials')) {
-      await repo.restoreInsert('incoming_materials', IncomingMaterial.fromMap(m).toMap());
+      await repo.restoreInsert(
+        'incoming_materials',
+        IncomingMaterial.fromMap(m).toMap(),
+      );
     }
     for (final m in listOf('deliveries')) {
-      await repo.restoreInsert('delivery_records', DeliveryRecord.fromMap(m).toMap());
+      await repo.restoreInsert(
+        'delivery_records',
+        DeliveryRecord.fromMap(m).toMap(),
+      );
     }
     for (final m in listOf('payrollSheets')) {
-      await repo.restoreInsert('payroll_sheets', PayrollSheet.fromMap(m).toMap());
+      await repo.restoreInsert(
+        'payroll_sheets',
+        PayrollSheet.fromMap(m).toMap(),
+      );
     }
     for (final m in listOf('payrollItems')) {
       await repo.restoreInsert('payroll_items', PayrollItem.fromMap(m).toMap());
