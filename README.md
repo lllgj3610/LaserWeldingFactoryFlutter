@@ -55,7 +55,7 @@ flutter build apk --debug    # 产物：build/app/outputs/flutter-apk/app-debug.
 
 ## 版本
 
-- App 版本：**3.0.1**（Android versionCode 4 / iOS build 4）
+- App 版本：**3.0.2**（Android versionCode 5 / iOS build 5）
 - 包名 / Bundle ID：`com.laserwelding.factory`
 - 应用名：激光焊接工厂经营助手
 - App 图标：深蓝渐变 + 居中 "Laser" 艺术字 + 青色激光束（已生成 Android 五档 mipmap 与 iOS 全套 AppIcon）

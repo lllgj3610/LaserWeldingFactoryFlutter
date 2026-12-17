@@ -17,7 +17,7 @@
    - 用 GitHub Desktop 或命令行 `git push` 均可；如果用网页上传，请确认 `.github/workflows/ios-unsigned.yml` 已上传。
 2. 推送后构建会自动触发；以后也可以在仓库 **Actions → 构建 iOS 未签名 IPA → Run workflow** 手动触发。
 3. 等构建变绿后，在该次运行页面底部 **Artifacts** 下载 `ios-unsigned-ipa`（zip，解压得到
-   `LaserWeldingFactoryAssistant-v3.0.1-unsigned.ipa`）。
+   `LaserWeldingFactoryAssistant-v3.0.2-unsigned.ipa`）。
 
 > 免费额度：公开仓库不扣分钟数；私有仓库每月 2000 分钟，macOS 按 10 倍计费，一次构建约消耗 100~150 分钟额度。
 > 如果 GitHub 不方便，也可用 **Codemagic**（免费额度，macOS 云端构建，直接下载 IPA）或找一台 Mac 按下文「方案三」构建。
@@ -30,7 +30,7 @@
    - 个人/企业开发者证书：需要 `.p12`（含密码）+ `.mobileprovision` 描述文件；
    - 企业签名证书（已打包好的证书文件）：直接导入对应证书文件即可；
    - 确认证书**未过期**；Ad Hoc / 个人开发者证书的描述文件需已登记你 iPhone 的 UDID。
-3. **签名**：选择「签名」→ 选中 `LaserWeldingFactoryAssistant-v3.0.1-unsigned.ipa` → 选择刚导入的证书。
+3. **签名**：选择「签名」→ 选中 `LaserWeldingFactoryAssistant-v3.0.2-unsigned.ipa` → 选择刚导入的证书。
 4. **Bundle ID（关键）**：
    - 本工程 Bundle ID 为 `com.laserwelding.factory`；
    - 若你的描述文件是通配符（如 `com.xxx.*`）或正好允许 `com.laserwelding.factory`，**不要改 Bundle ID**，直接签；
@@ -68,7 +68,7 @@ flutter build ios --release --no-codesign        # 产物：build/ios/iphoneos/R
 |---|---|
 | Bundle ID（iOS / Android 统一） | `com.laserwelding.factory` |
 | 显示名称 | 激光焊接工厂经营助手 |
-| 版本 | 3.0.1（iOS build 4） |
+| 版本 | 3.0.2（iOS build 5） |
 | 最低 iOS 版本 | iOS 15.0 |
 | 依赖管理 | Flutter 3.50 默认 Swift Package Manager（纯 SPM，**不要添加 Podfile**，否则会报 Podfile.lock 不同步） |
 | App 图标 | 已替换为「Laser」文字图标（`ios/Runner/Assets.xcassets/AppIcon.appiconset`） |

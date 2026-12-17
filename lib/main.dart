@@ -120,8 +120,9 @@ class _AppShellState extends State<AppShell> {
       MineScreen(state: s, onNavigate: (r) => setState(() => subRoute = r)),
     ];
 
-    // 五个主页面常驻（保留输入/滚动状态），切换时淡入淡出 + 轻微上移；
-    // 隐藏页不响应点击、暂停动画。
+    // 五个主页面常驻（保留输入/滚动状态），但同一时刻只显示一个：
+    // 旧页面立即 Offstage，新页面做淡入 + 轻微上移动效，避免深色/浅色半透明页面
+    // 相互叠加导致画面“堆在一起”。
     final tabsBody = Column(
       children: [
         Expanded(
@@ -129,22 +130,13 @@ class _AppShellState extends State<AppShell> {
             children: [
               for (var i = 0; i < pages.length; i++)
                 Positioned.fill(
-                  child: IgnorePointer(
-                    ignoring: tab != i,
-                    child: TickerMode(
-                      enabled: tab == i,
-                      child: AnimatedOpacity(
-                        opacity: tab == i ? 1 : 0,
-                        duration: const Duration(milliseconds: 220),
-                        curve: Curves.easeOut,
-                        child: AnimatedSlide(
-                          offset: tab == i
-                              ? Offset.zero
-                              : const Offset(0, 0.012),
-                          duration: const Duration(milliseconds: 260),
-                          curve: Curves.easeOutCubic,
-                          child: pages[i],
-                        ),
+                  child: Offstage(
+                    offstage: tab != i,
+                    child: _TabTransition(
+                      active: tab == i,
+                      child: TickerMode(
+                        enabled: tab == i,
+                        child: pages[i],
                       ),
                     ),
                   ),
@@ -160,60 +152,41 @@ class _AppShellState extends State<AppShell> {
       ],
     );
 
-    final body = Stack(
-      children: [
-        Positioned.fill(
-          child: s.loading
-              ? const Center(child: CircularProgressIndicator())
-              : IgnorePointer(
-                  ignoring: subRoute != null,
-                  child: AnimatedOpacity(
-                    opacity: subRoute == null ? 1 : 0,
-                    duration: const Duration(milliseconds: 240),
-                    curve: Curves.easeOut,
-                    child: AnimatedSlide(
-                      offset: subRoute == null
-                          ? Offset.zero
-                          : const Offset(-0.08, 0),
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeOutCubic,
-                      child: tabsBody,
-                    ),
-                  ),
+    // 主界面与二级页面也保持“单页可见”：二级页从右侧滑入时不再与主页面
+    // 同时绘制，避免内容重叠。
+    final Widget body;
+    if (s.loading) {
+      body = const Center(child: CircularProgressIndicator());
+    } else {
+      body = Stack(
+        children: [
+          Positioned.fill(
+            child: Offstage(
+              offstage: subRoute != null,
+              child: _TabTransition(
+                active: subRoute == null,
+                beginOffset: const Offset(0, 0),
+                child: TickerMode(
+                  enabled: subRoute == null,
+                  child: tabsBody,
                 ),
-        ),
-        // 二级页面：iOS 风格右侧推入 + 淡入
-        Positioned.fill(
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 320),
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
-            transitionBuilder: (child, animation) {
-              return FadeTransition(
-                opacity: animation,
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0.12, 0),
-                    end: Offset.zero,
-                  ).animate(animation),
-                  child: child,
-                ),
-              );
-            },
-            child: subRoute == null
-                ? const SizedBox.shrink(key: ValueKey('tabs'))
-                : KeyedSubtree(
-                    key: ValueKey(subRoute),
-                    child: _SubScreen(
-                      route: subRoute!,
-                      state: s,
-                      onBack: () => setState(() => subRoute = null),
-                    ),
-                  ),
+              ),
+            ),
           ),
-        ),
-      ],
-    );
+          if (subRoute != null)
+            Positioned.fill(
+              child: _SubRouteTransition(
+                key: ValueKey('sub-${subRoute!}'),
+                child: _SubScreen(
+                  route: subRoute!,
+                  state: s,
+                  onBack: () => setState(() => subRoute = null),
+                ),
+              ),
+            ),
+        ],
+      );
+    }
 
     // 必须提供 Material/Scaffold 祖先：
     // 1) 没有 Material 时，Text 会继承 WidgetsApp 的兜底错误样式（红色等宽字体 + 黄色双下划线）；
@@ -226,6 +199,113 @@ class _AppShellState extends State<AppShell> {
           SafeArea(child: body),
         ],
       ),
+    );
+  }
+}
+
+/// 新页面入场动效：淡入 + 轻微位移。
+/// 由父级用 Offstage 控制同一时刻仅当前页可见，因此不会出现两页叠加。
+class _TabTransition extends StatefulWidget {
+  final bool active;
+  final Widget child;
+  final Offset beginOffset;
+
+  const _TabTransition({
+    required this.active,
+    required this.child,
+    this.beginOffset = const Offset(0, 0.012),
+  });
+
+  @override
+  State<_TabTransition> createState() => _TabTransitionState();
+}
+
+class _TabTransitionState extends State<_TabTransition>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c;
+  late final Animation<double> _opacity;
+  late final Animation<Offset> _offset;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 240),
+    );
+    final curved = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+    _opacity = curved;
+    _offset = Tween<Offset>(begin: widget.beginOffset, end: Offset.zero)
+        .animate(curved);
+    if (widget.active) _c.value = 1;
+  }
+
+  @override
+  void didUpdateWidget(covariant _TabTransition oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.active && !oldWidget.active) {
+      _c.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _opacity,
+      child: SlideTransition(position: _offset, child: widget.child),
+    );
+  }
+}
+
+/// 二级页面入场：从右侧推入 + 淡入；子页面本身只承载一个路由。
+class _SubRouteTransition extends StatefulWidget {
+  final Widget child;
+
+  const _SubRouteTransition({super.key, required this.child});
+
+  @override
+  State<_SubRouteTransition> createState() => _SubRouteTransitionState();
+}
+
+class _SubRouteTransitionState extends State<_SubRouteTransition>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c;
+  late final Animation<double> _opacity;
+  late final Animation<Offset> _offset;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+    final curved = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+    _opacity = curved;
+    _offset = Tween<Offset>(
+      begin: const Offset(0.08, 0),
+      end: Offset.zero,
+    ).animate(curved);
+    _c.forward();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: _opacity,
+      child: SlideTransition(position: _offset, child: widget.child),
     );
   }
 }
