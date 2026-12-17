@@ -49,3 +49,7 @@ app.*.map.json
 
 # 交付用 APK（通过文件分享安装，不随仓库推送）
 /LaserWeldingFactoryAssistant-*.apk
+
+# Gradle 构建产物
+/android/build/
+/android/.gradle/
