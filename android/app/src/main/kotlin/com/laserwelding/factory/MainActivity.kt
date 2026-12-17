@@ -1,4 +1,4 @@
-package com.laserwelding.factory.laser_welding_factory_app
+package com.laserwelding.factory
 
 import io.flutter.embedding.android.FlutterActivity
 

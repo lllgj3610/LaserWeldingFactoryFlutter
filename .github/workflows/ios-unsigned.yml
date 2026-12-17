@@ -35,13 +35,13 @@ jobs:
           rm -rf Payload *.ipa
           mkdir Payload
           cp -R "$APP" Payload/
-          zip -qry LaserWeldingFactoryAssistant-v3.0.0-unsigned.ipa Payload
-          ls -lh LaserWeldingFactoryAssistant-v3.0.0-unsigned.ipa
-          unzip -l LaserWeldingFactoryAssistant-v3.0.0-unsigned.ipa | grep -E "Payload/Runner.app/Runner$"
+          zip -qry LaserWeldingFactoryAssistant-v3.0.1-unsigned.ipa Payload
+          ls -lh LaserWeldingFactoryAssistant-v3.0.1-unsigned.ipa
+          unzip -l LaserWeldingFactoryAssistant-v3.0.1-unsigned.ipa | grep -E "Payload/Runner.app/Runner$"
           echo "### 构建成功" >> "$GITHUB_STEP_SUMMARY"
-          echo "下载下方 Artifact 中的 \`LaserWeldingFactoryAssistant-v3.0.0-unsigned.ipa\`，导入全能签即可用你的证书签名安装。" >> "$GITHUB_STEP_SUMMARY"
+          echo "下载下方 Artifact 中的 \`LaserWeldingFactoryAssistant-v3.0.1-unsigned.ipa\`，导入全能签即可用你的证书签名安装。" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: ios-unsigned-ipa
-          path: LaserWeldingFactoryAssistant-v3.0.0-unsigned.ipa
+          path: LaserWeldingFactoryAssistant-v3.0.1-unsigned.ipa
           retention-days: 30
